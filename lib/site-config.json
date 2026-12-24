@@ -6,514 +6,284 @@
   "language": "en",
   "locales": [],
   "routes": [
-  {
-    "path": "/",
-    "contentKey": "home",
-    "title": "AI Lip Sync — Free Dialogue Sync for Video",
-    "description": "Use AI Lip Sync to match an existing video to your own speech recording in your browser. Preview the edit and export free without a watermark.",
-    "index": true,
-    "canonical": "/",
-    "navLabel": "Lip Sync",
-    "role": "home",
-    "routeArchetype": "home_tool",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "8ac40b10962a22abf23eca0fa2c0e4b17baaa7702e0a4d6a74c30fce9af3df35",
-    "requiredStates": [
-      "empty",
-      "selected_or_uploaded",
-      "processing",
-      "success",
-      "validation_error",
-      "runtime_error",
-      "reset"
-    ],
-    "requiredActions": [
-      "select_or_upload",
-      "preview_source",
-      "start_or_confirm_processing",
-      "preview_result",
-      "download",
-      "replace_or_reset"
-    ],
-    "copyContractRef": "copy:7556e3b49d9ac8a554e54bc6ccda661ce06c843c6edd9adc6146acbd92d917c8",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-24"
-  },
-  {
-    "path": "/privacy/",
-    "contentKey": "privacy",
-    "title": "AI Lip Sync Privacy",
-    "description": "See what stays in your browser when you edit dialogue and what is handled separately for sign-in and payment.",
-    "index": false,
-    "canonical": "/privacy/",
-    "navLabel": "Privacy",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/privacy/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "5ae6da130bdf8f8c0706a0bfb8b57f94e7e13f6d45d15e091a2da6d6edac64e1",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:bfcaf26c68f6cd3d8af77a594e63f1c53ff1c5b047b9278d3fdf018b3da82f95",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-24"
-  },
-  {
-    "path": "/pricing/",
-    "contentKey": "pricing",
-    "title": "AI Lip Sync Pricing",
-    "description": "Compare AI Lip Sync pricing for free short edits, a single purchase, or recurring dialogue work. See what each plan includes before paying.",
-    "index": true,
-    "canonical": "/pricing/",
-    "navLabel": "Pricing",
-    "role": "pricing",
-    "routeArchetype": "pricing",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/pricing/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "705fc0446837b188cf2a69af31b332679122cc165337af823e3c26ad6f8a9e24",
-    "requiredStates": [
-      "plans_ready",
-      "checkout_unavailable_or_removed"
-    ],
-    "requiredActions": [
-      "inspect_plan_limits",
-      "select_plan_or_contact"
-    ],
-    "copyContractRef": "copy:04b3f2009cd57e32a5a407e047ba8312cebf1574312deed1146c716b455ca67d",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-24"
-  },
-  {
-    "path": "/contact/",
-    "contentKey": "contact",
-    "title": "AI Lip Sync Contact",
-    "description": "Send a message about an edit, a file that won't open, billing, or a privacy request using the AI Lip Sync contact form.",
-    "index": true,
-    "canonical": "/contact/",
-    "navLabel": "Contact",
-    "role": "contact",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/contact/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "c98485a76c7b200ea25310a4a4b00aa4bc11b4c9d6a440d29380ae8fbdc5b71a",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:ebf56fc59b2629cbd452c821ff03a1bac3417c51f1882f1cfaefa1b81dee2796",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-24"
-  },
-  {
-    "path": "/terms/",
-    "contentKey": "terms",
-    "title": "Terms of Use | AI Lip Sync",
-    "description": "Read the terms for editing dialogue with your own footage and speech recordings, and for sharing the edited result.",
-    "index": false,
-    "canonical": "/terms/",
-    "navLabel": "Terms of Use | AI Lip Sync",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/terms/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "7b68914cc851fac6fb29ebb42253ece10aef13f15ed9b40d29039ed2c12aaf30",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:1a773c388044a7fe954e42b2fbe86a94656f321c741d29535a04b1eec28ce9c6",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-24"
-  },
-  {
-    "path": "/cookies/",
-    "contentKey": "cookies",
-    "title": "Cookie Policy | AI Lip Sync",
-    "description": "Understand browser storage, how it differs from processing your media, and how to manage site data on your device.",
-    "index": false,
-    "canonical": "/cookies/",
-    "navLabel": "Cookie Policy | AI Lip Sync",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/cookies/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "2f0f9343473ccd8348c0e8e2981e4f35f38a2d1f591a2984c46b11a94ed4927b",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:806b22822c08511c5d62b8febd74eee939fd4dee24b77d6403d5784bf4bd5ab6",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-24"
-  },
-  {
-    "path": "/refund/",
-    "contentKey": "refund",
-    "title": "Refund Requests | AI Lip Sync",
-    "description": "Find out what to include when requesting a refund or reporting a charge for a paid edit or subscription.",
-    "index": false,
-    "canonical": "/refund/",
-    "navLabel": "Refund Requests | AI Lip Sync",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/refund/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "49510a86e7390897f4fe8b7b3c949473d8b93f9b2b78eecf67bfc379444807f3",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:247c48456d4be55890ea751136cbde5cc99942bf115f065f23a6a9b34ffd6c3b",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-24"
-  }
-],
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "AI Lip Sync — Free Dialogue Sync for Video",
+      "description": "Replace a spoken line in an existing video with your own recording. Compare an audio-only swap with the mouth-adjusted preview, then export in your browser.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "Lip Sync",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "8ac40b10962a22abf23eca0fa2c0e4b17baaa7702e0a4d6a74c30fce9af3df35",
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:7556e3b49d9ac8a554e54bc6ccda661ce06c843c6edd9adc6146acbd92d917c8",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-24"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "AI Lip Sync Privacy",
+      "description": "See what stays in your browser when you edit dialogue and what is handled separately for sign-in and payment.",
+      "index": false,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/privacy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "5ae6da130bdf8f8c0706a0bfb8b57f94e7e13f6d45d15e091a2da6d6edac64e1",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:bfcaf26c68f6cd3d8af77a594e63f1c53ff1c5b047b9278d3fdf018b3da82f95",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-24"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "AI Lip Sync Pricing",
+      "description": "Compare AI Lip Sync pricing for free short edits, a single purchase, or recurring dialogue work. See what each plan includes before paying.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "705fc0446837b188cf2a69af31b332679122cc165337af823e3c26ad6f8a9e24",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:04b3f2009cd57e32a5a407e047ba8312cebf1574312deed1146c716b455ca67d",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-24"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "AI Lip Sync Contact",
+      "description": "Send a message about an edit, a file that won't open, billing, or a privacy request using the AI Lip Sync contact form.",
+      "index": true,
+      "canonical": "/contact/",
+      "navLabel": "Contact",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "c98485a76c7b200ea25310a4a4b00aa4bc11b4c9d6a440d29380ae8fbdc5b71a",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:ebf56fc59b2629cbd452c821ff03a1bac3417c51f1882f1cfaefa1b81dee2796",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-24"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "Terms of Use | AI Lip Sync",
+      "description": "Read the terms for editing dialogue with your own footage and speech recordings, and for sharing the edited result.",
+      "index": false,
+      "canonical": "/terms/",
+      "navLabel": "Terms of Use | AI Lip Sync",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/terms/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "7b68914cc851fac6fb29ebb42253ece10aef13f15ed9b40d29039ed2c12aaf30",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:1a773c388044a7fe954e42b2fbe86a94656f321c741d29535a04b1eec28ce9c6",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-24"
+    },
+    {
+      "path": "/cookies/",
+      "contentKey": "cookies",
+      "title": "Cookie Policy | AI Lip Sync",
+      "description": "Understand browser storage, how it differs from processing your media, and how to manage site data on your device.",
+      "index": false,
+      "canonical": "/cookies/",
+      "navLabel": "Cookie Policy | AI Lip Sync",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/cookies/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "2f0f9343473ccd8348c0e8e2981e4f35f38a2d1f591a2984c46b11a94ed4927b",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:806b22822c08511c5d62b8febd74eee939fd4dee24b77d6403d5784bf4bd5ab6",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-24"
+    },
+    {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "Refund Requests | AI Lip Sync",
+      "description": "Find out what to include when requesting a refund or reporting a charge for a paid edit or subscription.",
+      "index": false,
+      "canonical": "/refund/",
+      "navLabel": "Refund Requests | AI Lip Sync",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "49510a86e7390897f4fe8b7b3c949473d8b93f9b2b78eecf67bfc379444807f3",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:247c48456d4be55890ea751136cbde5cc99942bf115f065f23a6a9b34ffd6c3b",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-24"
+    }
+  ],
   "nav": [
-  {
-    "label": "Lip Sync",
-    "href": "/"
-  },
-  {
-    "label": "Pricing",
-    "href": "/pricing/"
-  }
-],
+    {
+      "label": "Lip Sync",
+      "href": "/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    }
+  ],
   "navGroups": [],
   "navMore": [],
   "design": {
-  "background": "#eaf4fa",
-  "surface": "#b9dced",
-  "text": "#142f46",
-  "accent": "#155584",
-  "font": "system-ui, sans-serif"
-},
-  "visual": {
-  "navigationModel": "",
-  "radiusFamily": "",
-  "buttonGeometry": "",
-  "surfaceTreatment": "",
-  "backgroundTexture": "",
-  "iconLanguage": "",
-  "sectionSequence": [],
-  "density": "comfortable",
-  "motion": "subtle",
-  "motionMotifs": [
-    "",
-    ""
-  ],
-  "typeScale": 1.6,
-  "headingWeight": 700,
-  "headingCase": "none",
-  "contentMeasure": 80,
-  "maxWidth": 1200,
-  "colors": {
     "background": "#eaf4fa",
     "surface": "#b9dced",
     "text": "#142f46",
     "accent": "#155584",
-    "secondary": "#ffffff",
-    "gradient": {
-      "angle": 150,
-      "from": "#d0e1ec",
-      "to": "#aac4d7"
+    "font": "system-ui, sans-serif"
+  },
+  "visual": {
+    "navigationModel": "",
+    "radiusFamily": "",
+    "buttonGeometry": "",
+    "surfaceTreatment": "",
+    "backgroundTexture": "",
+    "iconLanguage": "",
+    "sectionSequence": [],
+    "density": "comfortable",
+    "motion": "subtle",
+    "motionMotifs": [
+      "",
+      ""
+    ],
+    "typeScale": 1.6,
+    "headingWeight": 700,
+    "headingCase": "none",
+    "contentMeasure": 80,
+    "maxWidth": 1200,
+    "colors": {
+      "background": "#eaf4fa",
+      "surface": "#b9dced",
+      "text": "#142f46",
+      "accent": "#155584",
+      "secondary": "#ffffff",
+      "gradient": {
+        "angle": 150,
+        "from": "#d0e1ec",
+        "to": "#aac4d7"
+      },
+      "font": "'Public Sans', sans-serif",
+      "headingFont": "'Red Hat Display', sans-serif"
     },
-    "font": "'Public Sans', sans-serif",
-    "headingFont": "'Red Hat Display', sans-serif"
-  },
-  "variantDefaults": {
-    "tool": ""
-  },
-  "aestheticDirection": "",
-  "customDialect": {
-    "space": {
-      "related": 1,
-      "group": 1,
-      "section": 1
+    "variantDefaults": {
+      "tool": ""
     },
-    "textureOpacity": 0
+    "aestheticDirection": "",
+    "customDialect": {
+      "space": {
+        "related": 1,
+        "group": 1,
+        "section": 1
+      },
+      "textureOpacity": 0
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "Keep the take, fit the line",
+      "lede": "Fit your recorded dialogue to the footage you already have and compare the edit in your browser."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
   },
-  "firstScreenBrief": "",
-  "brandVoice": {
-    "headline": "Keep the take, fit the line",
-    "lede": "Fit your recorded dialogue to the footage you already have and compare the edit in your browser."
-  },
-  "signatureObject": "",
-  "subjectInventory": []
-},
   "composition": {
-  "root": {
-    "type": "shell",
-    "children": [
-      {
-        "type": "nav"
-      },
-      {
-        "type": "tool",
-        "emphasis": "lead",
-        "capability": "lip-sync"
-      },
-      {
-        "type": "hero",
-        "variant": "紧凑工具标题"
-      },
-      {
-        "type": "media",
-        "source": "before-after"
-      },
-      {
-        "type": "steps",
-        "source": "workflow"
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "prose",
-            "source": "limits",
-            "span": 6
-          },
-          {
-            "type": "prose",
-            "source": "recording",
-            "span": 6
-          }
-        ]
-      },
-      {
-        "type": "prose",
-        "source": "compatibility"
-      },
-      {
-        "type": "faq"
-      },
-      {
-        "type": "actions",
-        "source": "return"
-      },
-      {
-        "type": "footer"
-      }
-    ]
-  }
-},
-  "routeCompositions": {
-  "/pricing/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "cards",
-          "source": "plans"
-        },
-        {
-          "type": "table",
-          "source": "comparison",
-          "mobilePresentation": "cards"
-        },
-        {
-          "type": "prose",
-          "source": "payment"
-        },
-        {
-          "type": "faq",
-          "source": "faq"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/contact/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "actions",
-          "variant": "真实联系表单"
-        },
-        {
-          "type": "prose",
-          "source": "what-to-include"
-        },
-        {
-          "type": "prose",
-          "source": "scope"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/privacy/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "media"
-        },
-        {
-          "type": "prose",
-          "source": "account"
-        },
-        {
-          "type": "prose",
-          "source": "requests"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/terms/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "acceptable-use"
-        },
-        {
-          "type": "prose",
-          "source": "tool-use"
-        },
-        {
-          "type": "prose",
-          "source": "purchases"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/cookies/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "browser-storage"
-        },
-        {
-          "type": "prose",
-          "source": "manage-cookies"
-        },
-        {
-          "type": "prose",
-          "source": "questions"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/refund/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "request-refund"
-        },
-        {
-          "type": "prose",
-          "source": "edit-problems"
-        },
-        {
-          "type": "prose",
-          "source": "renewals"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/": {
     "root": {
       "type": "shell",
       "children": [
@@ -568,265 +338,517 @@
         }
       ]
     }
-  }
-},
+  },
+  "routeCompositions": {
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "cards",
+            "source": "plans"
+          },
+          {
+            "type": "table",
+            "source": "comparison",
+            "mobilePresentation": "cards"
+          },
+          {
+            "type": "prose",
+            "source": "payment"
+          },
+          {
+            "type": "faq",
+            "source": "faq"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "actions",
+            "variant": "真实联系表单"
+          },
+          {
+            "type": "prose",
+            "source": "what-to-include"
+          },
+          {
+            "type": "prose",
+            "source": "scope"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/privacy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "media"
+          },
+          {
+            "type": "prose",
+            "source": "account"
+          },
+          {
+            "type": "prose",
+            "source": "requests"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/terms/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "acceptable-use"
+          },
+          {
+            "type": "prose",
+            "source": "tool-use"
+          },
+          {
+            "type": "prose",
+            "source": "purchases"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/cookies/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "browser-storage"
+          },
+          {
+            "type": "prose",
+            "source": "manage-cookies"
+          },
+          {
+            "type": "prose",
+            "source": "questions"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/refund/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "request-refund"
+          },
+          {
+            "type": "prose",
+            "source": "edit-problems"
+          },
+          {
+            "type": "prose",
+            "source": "renewals"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "tool",
+            "emphasis": "lead",
+            "capability": "lip-sync"
+          },
+          {
+            "type": "hero",
+            "variant": "紧凑工具标题"
+          },
+          {
+            "type": "media",
+            "source": "before-after"
+          },
+          {
+            "type": "steps",
+            "source": "workflow"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "prose",
+                "source": "limits",
+                "span": 6
+              },
+              {
+                "type": "prose",
+                "source": "recording",
+                "span": 6
+              }
+            ]
+          },
+          {
+            "type": "prose",
+            "source": "compatibility"
+          },
+          {
+            "type": "faq"
+          },
+          {
+            "type": "actions",
+            "source": "return"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
+  },
   "capabilities": [],
   "toolSpecs": [
-  {
-    "id": "lip-sync",
-    "title": "Lip Sync",
-    "jtbd": "Given a video and a replacement speech recording, preview and trim both locally, regenerate the visible mouth motion to match the speech, compare on the same timeline, and export a playable watermark-free video.",
-    "inputs": [
-      {
-        "id": "video",
-        "kind": "file",
-        "label": "Source video",
-        "required": true,
-        "typical": {
-          "kind": "video",
-          "profile": "A 5–10 second front-facing 1080p MP4 clip, typically 2–15 MB",
-          "content": "A single consenting speaker with a clearly visible mouth"
-        }
-      },
-      {
-        "id": "speech",
-        "kind": "file",
-        "label": "Replacement speech",
-        "required": true,
-        "typical": {
-          "kind": "speech",
-          "profile": "A 5–10 second recording of replacement dialogue, typically a 0.5–1 MB WAV or a smaller MP3"
-        }
-      },
-      {
-        "id": "trim-start",
-        "kind": "number",
-        "label": "Trim start (seconds)",
-        "help": "Set the start for the selected clip. Use Preview video trim or Preview speech trim to check each selection."
-      },
-      {
-        "id": "playhead",
-        "kind": "number",
-        "label": "Comparison playhead",
-        "help": "Scrub the shared timeline. Use Set guide at playhead to save a mouth guide at this time."
-      },
-      {
-        "id": "mouth-width",
-        "kind": "number",
-        "label": "Mouth width"
-      },
-      {
-        "id": "mouth-opening",
-        "kind": "number",
-        "label": "Mouth opening"
-      }
-    ],
-    "output": {
-      "label": "Edited video",
-      "description": "A same-timeline preview of the original and adjusted mouth movement, plus a playable, watermark-free video with the trimmed replacement speech."
-    },
-    "acceptance": [
-      {
-        "id": "trim-guide-compare-export",
-        "given": {
-          "trim-start": "0",
-          "playhead": "0",
-          "mouth-width": "30",
-          "mouth-opening": "20"
-        },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "Edited video"
-          }
-        ],
-        "actions": [
-          {
-            "do": "click",
-            "target": "Preview video trim"
-          },
-          {
-            "do": "click",
-            "target": "Preview speech trim"
-          },
-          {
-            "do": "click",
-            "target": "Set guide at playhead"
-          },
-          {
-            "do": "click",
-            "target": "Play comparison"
-          },
-          {
-            "do": "expect-audio"
-          },
-          {
-            "do": "click",
-            "target": "Stop"
-          },
-          {
-            "do": "download",
-            "target": "Export video",
-            "type": "mp4",
-            "minSeconds": 1
-          },
-          {
-            "do": "assert-text",
-            "target": "[data-tool-output]",
-            "contains": "Edited video"
-          }
-        ],
-        "files": {
-          "video": {
-            "name": "shipsite-test-video.mp4",
-            "mimeType": "video/mp4",
-            "base64": "AAAAGGZ0eXBpc29t"
-          },
-          "speech": {
-            "name": "shipsite-test-music.wav",
-            "mimeType": "audio/wav",
-            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+    {
+      "id": "lip-sync",
+      "title": "Lip Sync",
+      "jtbd": "Given a video and a replacement speech recording, preview and trim both locally, regenerate the visible mouth motion to match the speech, compare on the same timeline, and export a playable watermark-free video.",
+      "inputs": [
+        {
+          "id": "video",
+          "kind": "file",
+          "label": "Source video",
+          "required": true,
+          "typical": {
+            "kind": "video",
+            "profile": "A 5–10 second front-facing 1080p MP4 clip, typically 2–15 MB",
+            "content": "A single consenting speaker with a clearly visible mouth"
           }
         },
-        "expectedState": "success"
-      }
+        {
+          "id": "speech",
+          "kind": "file",
+          "label": "Replacement speech",
+          "required": true,
+          "typical": {
+            "kind": "speech",
+            "profile": "A 5–10 second recording of replacement dialogue, typically a 0.5–1 MB WAV or a smaller MP3"
+          }
+        },
+        {
+          "id": "trim-start",
+          "kind": "number",
+          "label": "Trim start (seconds)",
+          "help": "Set the start for the selected clip. Use Preview video trim or Preview speech trim to check each selection."
+        },
+        {
+          "id": "playhead",
+          "kind": "number",
+          "label": "Comparison playhead",
+          "help": "Scrub the shared timeline. Use Set guide at playhead to save a mouth guide at this time."
+        },
+        {
+          "id": "mouth-width",
+          "kind": "number",
+          "label": "Mouth width"
+        },
+        {
+          "id": "mouth-opening",
+          "kind": "number",
+          "label": "Mouth opening"
+        }
+      ],
+      "output": {
+        "label": "Edited video",
+        "description": "A same-timeline preview of the original and adjusted mouth movement, plus a playable, watermark-free video with the trimmed replacement speech."
+      },
+      "acceptance": [
+        {
+          "id": "trim-guide-compare-export",
+          "given": {
+            "trim-start": "0",
+            "playhead": "0",
+            "mouth-width": "30",
+            "mouth-opening": "20"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "Edited video"
+            }
+          ],
+          "actions": [
+            {
+              "do": "click",
+              "target": "Preview video trim"
+            },
+            {
+              "do": "click",
+              "target": "Preview speech trim"
+            },
+            {
+              "do": "click",
+              "target": "Set guide at playhead"
+            },
+            {
+              "do": "click",
+              "target": "Play comparison"
+            },
+            {
+              "do": "expect-audio"
+            },
+            {
+              "do": "click",
+              "target": "Stop"
+            },
+            {
+              "do": "download",
+              "target": "Export video",
+              "type": "mp4",
+              "minSeconds": 1
+            },
+            {
+              "do": "assert-text",
+              "target": "[data-tool-output]",
+              "contains": "Edited video"
+            }
+          ],
+          "files": {
+            "video": {
+              "name": "shipsite-test-video.mp4",
+              "mimeType": "video/mp4",
+              "base64": "AAAAGGZ0eXBpc29t"
+            },
+            "speech": {
+              "name": "shipsite-test-music.wav",
+              "mimeType": "audio/wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+            }
+          },
+          "expectedState": "success"
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "影片、对白、引导点、预览和导出均在当前浏览器页面内处理。使用浏览器编解码接口和随站点交付、经过授权核对的封装代码；不调用外部推理服务，不上传素材或其派生数据。"
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "Given a video and a replacement speech recording, preview and trim both locally, regenerate the visible mouth motion to match the speech, compare on the same timeline, and export a playable watermark-free video."
     ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "影片、对白、引导点、预览和导出均在当前浏览器页面内处理。使用浏览器编解码接口和随站点交付、经过授权核对的封装代码；不调用外部推理服务，不上传素材或其派生数据。"
-  }
-],
-  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Given a video and a replacement speech recording, preview and trim both locally, regenerate the visible mouth motion to match the speech, compare on the same timeline, and export a playable watermark-free video."],"requiresAuth":false,"requiresBilling":false},
+    "requiresAuth": false,
+    "requiresBilling": false
+  },
   "publicSalesAllowed": false,
-  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in","payment_platform"]},
-  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
   "demandSelectionHash": "5a93902bd279125a3ee39d4a945427eb99abc0dd9b3eeedb9256f7612fe85815",
   "assetPlan": [
-  {
-    "path": "/images/entities/successful-exports.svg",
-    "subject": "Successful exports",
-    "purpose": "",
-    "alt": "Successful exports",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Successful exports",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/maximum-clip-length.svg",
-    "subject": "Maximum clip length",
-    "purpose": "",
-    "alt": "Maximum clip length",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Maximum clip length",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/maximum-video-file-size.svg",
-    "subject": "Maximum video file size",
-    "purpose": "",
-    "alt": "Maximum video file size",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Maximum video file size",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/maximum-export-resolution.svg",
-    "subject": "Maximum export resolution",
-    "purpose": "",
-    "alt": "Maximum export resolution",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Maximum export resolution",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  }
-],
+    {
+      "path": "/images/entities/successful-exports.svg",
+      "subject": "Successful exports",
+      "purpose": "",
+      "alt": "Successful exports",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Successful exports",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/maximum-clip-length.svg",
+      "subject": "Maximum clip length",
+      "purpose": "",
+      "alt": "Maximum clip length",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Maximum clip length",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/maximum-video-file-size.svg",
+      "subject": "Maximum video file size",
+      "purpose": "",
+      "alt": "Maximum video file size",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Maximum video file size",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/maximum-export-resolution.svg",
+      "subject": "Maximum export resolution",
+      "purpose": "",
+      "alt": "Maximum export resolution",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Maximum export resolution",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
   "recipeCss": ":root{--background:#EAF4FA;--surface:#B9DCED;--surface-alt:#FFFFFF;--text:#142F46;--accent:#155584;--on-accent:#FFFFFF;--line:#385F79;--radius:12px}body{background:var(--background);color:var(--text);font-family:'Public Sans',sans-serif;line-height:1.55}h1,h2,h3{font-family:'Red Hat Display',sans-serif;text-wrap:balance}.ss-tool{background:var(--surface);border-radius:var(--radius)}.ss-drop{background:white;border:2px dashed var(--line);border-radius:8px}.ss-drop:hover,.ss-drop.is-dragover{background:#EAF4FA}.ss-drop.is-dragover{border-style:solid}.ss-primary,.ss-secondary,.ss-drop-choose{border-radius:8px;transition:background-color 150ms}.ss-primary{background:var(--accent);color:white}.ss-primary:hover{background:#104568}.ss-primary:active{background:#10354F}.ss-primary[aria-disabled=true],button:disabled{background:#AAC6D6;color:#294A60}.ss-secondary,.ss-drop-choose{background:white;color:var(--text);border:2px solid var(--line)}.ss-secondary:hover,.ss-drop-choose:hover{background:#DAEDF7}.ss-secondary:active,.ss-drop-choose:active{background:#BCD8E8}:focus-visible{outline:3px solid #155584;outline-offset:3px}.ss-drop-file:focus-visible+.ss-drop-choose{outline:3px solid #155584;outline-offset:3px}a{color:var(--accent)}a:hover,summary:hover{color:var(--text);text-decoration:underline}input:not([type=file]),textarea,select{border:2px solid var(--line);border-radius:8px;accent-color:var(--accent)}input:hover,textarea:hover,select:hover{outline:2px solid var(--line)}input:disabled,select:disabled,textarea:disabled{opacity:.65}progress{accent-color:var(--accent)}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-  "executableCapabilityIds": [
-    "lip-sync"
+    "executableCapabilityIds": [
+      "lip-sync"
+    ],
+    "authE2E": false,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;700&display=swap"
   ],
-  "authE2E": false,
-  "billingE2E": false,
-  "backendMode": "WORKER_REQUIRED"
-},
-  "fontLinks": ["https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;700&display=swap"],
   "ogImage": null,
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-  {
-    "title": "Editor",
-    "links": [
-      {
-        "label": "Lip Sync",
-        "href": "/"
-      },
-      {
-        "label": "Pricing",
-        "href": "/pricing/"
-      }
+    {
+      "title": "Editor",
+      "links": [
+        {
+          "label": "Lip Sync",
+          "href": "/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        }
+      ]
+    },
+    {
+      "title": "Support and policies",
+      "links": [
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        },
+        {
+          "label": "Privacy Policy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms of Service",
+          "href": "/terms/"
+        },
+        {
+          "label": "Cookie Policy",
+          "href": "/cookies/"
+        },
+        {
+          "label": "Refund Policy",
+          "href": "/refund/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "AI Lip Sync is an independent site run by its owner.",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in",
+      "payment_platform"
     ]
   },
-  {
-    "title": "Support and policies",
-    "links": [
-      {
-        "label": "Contact",
-        "href": "/contact/"
-      },
-      {
-        "label": "Privacy Policy",
-        "href": "/privacy/"
-      },
-      {
-        "label": "Terms of Service",
-        "href": "/terms/"
-      },
-      {
-        "label": "Cookie Policy",
-        "href": "/cookies/"
-      },
-      {
-        "label": "Refund Policy",
-        "href": "/refund/"
-      }
-    ]
-  }
-],
-  "footerNote": "AI Lip Sync is an independent site run by its owner."
+  "attribution": false
 }
