@@ -105,12 +105,14 @@ export async function signOut(): Promise<void> {
   publish(await signedOutOptions());
 }
 
+const serverAccount: Account = { status: "loading" };
+
 /** The visitor's account, read once per page load and shared by every caller (the header, the phone menu, a paywall). */
 export function useAccount(): Account {
   const account = useSyncExternalStore(
     (listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
     () => current,
-    () => ({ status: "loading" }) as Account,
+    () => serverAccount,
   );
   useEffect(() => {
     if (current.status === "loading") void refreshAccount();

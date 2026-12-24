@@ -43,3 +43,85 @@
   --radius-panel: var(--radius);
   --radius-control: var(--radius-control);
 }
+
+.lip-header,.lip-footer{color:var(--ink);background:var(--panel,#fff)}
+.lip-header-row,.lip-footer-wrap{width:min(1120px,calc(100% - 2rem));margin-inline:auto}
+.lip-header-row{display:flex;align-items:center;gap:2rem;min-height:64px}
+.lip-brand{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;color:inherit;font-weight:750;text-decoration:none}
+.lip-brand img{display:block;flex:none}
+.lip-nav,.lip-footer-groups{display:flex;gap:1.5rem;align-items:center}
+.lip-nav a,.lip-footer a:not(.lip-brand){color:inherit;display:inline-flex;align-items:center;min-height:32px;text-underline-offset:.2em}
+.lip-nav a[aria-current=page]{font-weight:750;text-decoration:underline}
+.lip-account{margin-inline-start:auto}
+.lip-phone-menu{display:none}
+.lip-skip{position:fixed;z-index:50;inset:1rem auto auto 1rem;padding:.65rem 1rem;background:#fff;color:#132d44;transform:translateY(-200%)}
+.lip-skip:focus{transform:none}
+.lip-footer{background:var(--surface-alt,#eaf2f7);padding-block:3rem}
+.lip-footer-wrap{display:grid;grid-template-columns:1fr 2fr;gap:1.5rem;align-items:start}
+.lip-footer-groups{align-items:start;justify-content:space-between}
+.lip-footer-groups h2{font-size:1rem;margin:0 0 .4rem}
+.lip-footer-groups ul{padding:0;margin:0;list-style:none}
+.lip-footer-note{grid-column:1/-1;margin:0}
+.lip-reading{max-inline-size:80ch;margin-inline:auto}
+@media(max-width:650px){
+  .lip-nav,.lip-account{display:none}
+  .lip-header-row{min-height:56px;justify-content:space-between;gap:.5rem}
+  .lip-phone-menu{display:block;position:relative}
+  .lip-phone-menu summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding-inline:.8rem;border:1px solid #648096;border-radius:8px}
+  .lip-phone-menu nav{position:absolute;z-index:20;inset:calc(100% + .4rem) 0 auto auto;min-width:12rem;display:grid;gap:.4rem;padding:.8rem;background:#fff;border-radius:10px;box-shadow:0 6px 22px #172a4430}
+  .lip-phone-menu nav a{display:flex;align-items:center;min-height:44px;color:inherit}
+  .lip-footer-wrap{grid-template-columns:1fr}
+  .lip-footer-groups{justify-content:start;flex-wrap:wrap}
+}
+
+/* The two inputs share one desktop row. The kit's tall drop zone is for a
+   single upload, not for two independent inputs stacked in a wrapper. */
+.lip-editor .lip-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(.75rem, 2vw, 1.5rem);
+  inline-size: 100%;
+}
+.lip-editor .lip-inputs > * { min-inline-size: 0; }
+.lip-editor .lip-inputs .ss-drop { min-block-size: clamp(8rem, 18svh, 11rem); }
+@media (min-width: 700px) {
+  .lip-editor .lip-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lip-editor .lip-inputs .ss-drop { min-block-size: clamp(14rem, 36svh, 21rem); }
+}
+
+/* Keep the preview and its controls together, even for portrait footage. */
+.lip-result { padding: clamp(.75rem, 2vw, 1.25rem); background: #fff; border-radius: 8px; animation: lip-arrive 180ms ease-out both; }
+.lip-result h2 { margin: 0 0 .75rem; }
+.lip-result-body { display: grid; gap: 1rem; align-items: start; }
+.lip-result-body > video { display: block; width: 100%; max-height: 14rem; object-fit: contain; background: #142f46; border-radius: 6px; }
+.lip-result-controls, .lip-progress, .lip-settings { display: grid; gap: .75rem; min-width: 0; }
+.lip-secondary-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.lip-secondary-row > :is(button, a), .lip-progress button { display: inline-flex; align-items: center; min-height: 44px; padding: .4rem .75rem; }
+.lip-secondary-row button[aria-pressed=true] { background: #d4eaf5; color: #142f46; }
+.lip-progress progress { width: 100%; }
+.lip-progress button { justify-self: start; }
+.lip-guide { display: grid; gap: .75rem; padding-block: .75rem; }
+.lip-guide-frame { position: relative; width: min(100%, 25rem); margin-inline: auto; background: #142f46; }
+.lip-guide-frame video { display: block; position: absolute; width: 100%; height: 100%; }
+.lip-region-overlay { position: absolute; inset: 0; cursor: crosshair; touch-action: none; }
+.lip-region { position: absolute; border: 2px solid white; outline: 2px solid #155584; pointer-events: none; }
+.lip-error { color: #792228; overflow-wrap: anywhere; }
+@keyframes lip-arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lip-result { animation: none; } }
+@media (min-width: 700px) { .lip-result-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+.lip-policy-head {background:var(--bg-soft, #f0f5f9);}
+.lip-policy-head .ss-container,.lip-policy-body .ss-container {max-width:88ch;}
+.lip-policy-index {display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin-block:.5rem 1rem;}
+.lip-policy a {display:inline-block;min-height:24px;text-decoration:underline;text-underline-offset:.18em;}
+.lip-policy-head .ss-body > a + a {margin-inline-start:1rem;}
+.lip-policy-date {font-variant-numeric:tabular-nums;}
+.lip-cookies .lip-policy-body,.lip-refund .lip-policy-body {padding-block:2rem;}
+
+.lip-price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin-block: 1.5rem; }
+.lip-price-grid article { padding: 1.25rem; background: var(--ss-surface, #f1f7f6); border-radius: 1rem; }
+.lip-price-grid h3 { margin-block: 0 .5rem; }
+.lip-price-grid p { margin-block: 0 .75rem; }
+.lip-price-grid a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
+.lip-price-table { width: 100%; min-width: 38rem; border-collapse: collapse; text-align: start; }
+.lip-price-table :is(th, td) { padding: .75rem; border-bottom: 1px solid currentColor; text-align: start; }

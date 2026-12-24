@@ -810,11 +810,11 @@
         "href": "/contact/"
       },
       {
-        "label": "Privacy",
+        "label": "Privacy Policy",
         "href": "/privacy/"
       },
       {
-        "label": "Terms of Use",
+        "label": "Terms of Service",
         "href": "/terms/"
       },
       {
@@ -822,7 +822,7 @@
         "href": "/cookies/"
       },
       {
-        "label": "Refund Requests",
+        "label": "Refund Policy",
         "href": "/refund/"
       }
     ]

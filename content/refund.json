@@ -1,30 +1,25 @@
 {
-  "title": "Refund Requests | AI Lip Sync",
-  "description": "Find out what to include when requesting a refund or reporting a charge for a paid edit or subscription.",
-  "h1": "Refund Requests",
-  "heroText": "For a refund request or a charge you don’t recognize, have your order details ready. AI Lip Sync is an independent site run by its owner.",
+  "title": "Refund Policy — AI Lip Sync",
+  "description": "Refund Policy for AI Lip Sync: data practices, commitments, and how to reach the operator.",
+  "h1": "Refund Policy",
+  "heroText": "This page states the refund policy for AI Lip Sync. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "request-refund",
-      "title": "Request a refund",
-      "body": "Use the [billing contact form](/contact/) and include the order reference if available, the charge date and amount, and the reason for your request. Do not include your full card number or security code."
+      "id": "refund",
+      "title": "Refund",
+      "body": "Payments are taken by a hosted payment provider; this site never sees or stores your card details. Prices and any tax that applies are shown at checkout. A subscription is billed in advance for the period you choose and renews until you cancel. You can cancel at any time from your account: no further charge is made, and what you paid for stays available until the end of the period already paid. Refunds: within 14 days of a charge, if you have not used the paid allowance that charge covers, ask through the site's contact options for a full refund. A period or allowance already used is not refunded, except where the law requires it. If a fault of ours keeps a paid feature from working, ask for a refund in proportion. Nothing here limits the rights you have under the consumer law of where you live."
     },
     {
-      "id": "edit-problems",
-      "title": "Report an edit problem",
-      "body": "If the charge relates to an edit that did not finish, include the error you saw, the audio duration, and your browser. You do not need to attach the source recordings to your first message."
-    },
-    {
-      "id": "renewals",
-      "title": "Refunds and renewals",
-      "body": "Asking for a refund is separate from stopping future renewals. If you need both, say so in your message; see [plan billing periods](/pricing/) if you need to identify the charge."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Refund Requests",
-    "url": "https://site.example/refund/"
+    "name": "Refund Policy",
+    "dateModified": "2026-12-24"
   }
 }
