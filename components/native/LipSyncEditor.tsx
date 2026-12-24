@@ -21,6 +21,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
   const [session, setSession] = useState(() => createEditSession());
   const [busy, setBusy] = useState<Partial<Record<Input, boolean>>>({});
   const [errors, setErrors] = useState<Partial<Record<Input, string>>>({});
+  const [retryFiles, setRetryFiles] = useState<Partial<Record<Input, File>>>({});
   const [over, setOver] = useState<Input>();
   const [support, setSupport] = useState<ExportKind[]>();
   const [kind, setKind] = useState<ExportKind>();
@@ -62,19 +63,28 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
     return () => release(result);
   }, [result]);
   useEffect(() => () => { job.current?.abort(); void trimContext.current?.close().catch(() => {}); }, []);
+  const [formatFailure, setFormatFailure] = useState<'load' | 'check'>();
+  const [formatAttempt, retryFormats] = useState(0);
   useEffect(() => {
     if (!video || !speech) return;
     let cancelled = false;
     setChecking(true);
     setSupport(undefined);
     setKind(undefined);
-    void load().then(engine => engine.supportedFormats(video, speech)).then(formats => {
-      if (cancelled) return;
-      setSupport(formats);
-      if (formats.includes('mp4')) setKind('mp4');
-    }).catch(() => { if (!cancelled) setSupport([]); }).finally(() => { if (!cancelled) setChecking(false); });
+    setFormatFailure(undefined);
+    void (async () => {
+      let engine: Awaited<ReturnType<typeof load>>;
+      try { engine = await load(); }
+      catch { if (!cancelled) setFormatFailure('load'); return; }
+      try {
+        const formats = await engine.supportedFormats(video, speech);
+        if (cancelled) return;
+        setSupport(formats);
+        if (formats.includes('mp4')) setKind('mp4');
+      } catch { if (!cancelled) setFormatFailure('check'); }
+    })().finally(() => { if (!cancelled) setChecking(false); });
     return () => { cancelled = true; };
-  }, [video, speech]);
+  }, [video, speech, formatAttempt]);
 
   function stopTrim() {
     guideVideo.current?.pause();
@@ -90,6 +100,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
     const current = () => serial.current[slot] === token;
     setBusy(old => ({ ...old, [slot]: true }));
     setErrors(old => ({ ...old, [slot]: undefined }));
+    setRetryFiles(old => ({ ...old, [slot]: undefined }));
     let loadFailure = false;
     try {
       const engine = await load().catch(err => { loadFailure = true; throw err; });
@@ -111,20 +122,24 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
       setError('');
       setNotice('');
     } catch {
-      if (current()) setErrors(old => ({ ...old, [slot]: loadFailure ? t.loadError : slot === 'video' ? t.videoError : t.speechError }));
+      if (current()) {
+        if (loadFailure) setRetryFiles(old => ({ ...old, [slot]: file }));
+        setErrors(old => ({ ...old, [slot]: loadFailure ? t.loadError : slot === 'video' ? t.videoError : t.speechError }));
+      }
     } finally {
       if (current()) setBusy(old => ({ ...old, [slot]: false }));
     }
   }
 
   const isReading = Boolean(busy.video || busy.speech);
-  const unavailable = !video || !speech || isReading || checking || !kind;
-  const action = working ? t.preparing : isReading ? t.reading : !video ? t.addVideo : !speech ? t.addSpeech : checking ? t.openingFiles : !kind ? t.chooseFormat : t.start;
+  const unavailable = !video || !speech || isReading || checking || (!kind && !formatFailure);
+  const action = working ? t.preparing : isReading ? t.reading : !video ? t.addVideo : !speech ? t.addSpeech : checking ? t.openingFiles : formatFailure ? t.retryExportCheck : !kind ? t.chooseFormat : t.start;
 
   async function prepare() {
     if (job.current) return;
     if (!video || !speech) { inputs.current[!video ? 'video' : 'speech']?.focus(); return; }
     if (isReading || checking) return;
+    if (formatFailure) { retryFormats(attempt => attempt + 1); return; }
     if (!kind) {
       if (support?.length) document.getElementById('lip-format')?.focus();
       return;
@@ -249,6 +264,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
         <p className="lip-filename" role="status">{busy[slot] ? t.reading : name || (slot === 'video' ? t.videoFormats : t.speechFormats)}</p>
       </Dropzone>
       {errors[slot] && <p className="lip-error" id={`lip-${slot}-error`} role="alert">{errors[slot]}</p>}
+      {retryFiles[slot] && <button type="button" className="ss-secondary" disabled={working} onClick={() => { void pick(slot, retryFiles[slot]); }}>{slot === 'video' ? t.retryVideoRead : t.retrySpeechRead}</button>}
     </div>;
   }
 
@@ -325,9 +341,10 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
     <ToolFrame id="lip-sync-editor" className="lip-editor" label={t.toolLabel} options={settings} optionsLabel={t.options}>
       <div className="lip-inputs">{files('video')}{files('speech')}</div>
       {speech && <svg className="lip-wave" width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none" role="img" aria-label={t.speechTrack}>{speech.peaks.map((peak, index, all) => <path key={index} d={`M${(index + .5) * 120 / all.length} ${12 - peak * 11}v${Math.max(1, peak * 22)}`} stroke="currentColor" strokeWidth={.6} />)}</svg>}
+      {formatFailure && <p className="lip-error" role="alert">{formatFailure === 'load' ? t.loadError : t.exportCheckError}</p>}
       {support && !support.length && <p className="lip-error" role="alert">{t.codecError}</p>}
       {support?.includes('webm') && !support.includes('mp4') && <div className="lip-format"><p>{t.webmHint}</p><Field label={t.exportFormat} htmlFor="lip-format"><select id="lip-format" value={kind ?? ''} disabled={working} onChange={event => setKind(event.currentTarget.value === 'webm' ? 'webm' : undefined)}><option value="">{t.selectFormat}</option><option value="webm">WebM</option></select></Field></div>}
-      <PrimaryAction data-tool-action="run" aria-disabled={unavailable || working} aria-busy={working} onClick={() => void prepare()}>{action}</PrimaryAction>
+      <PrimaryAction data-tool-action="run" aria-disabled={unavailable || working} aria-busy={working} onClick={() => { void prepare().catch(() => { setReason('render'); setError(t.renderError); }); }}>{action}</PrimaryAction>
       {working ? <div className="lip-progress"><p role="status">{stage} {progress}%</p><progress max={100} value={progress} aria-label={stage} /><button type="button" className="ss-secondary" onClick={() => job.current?.abort()}>{t.cancel}</button></div> : <p className="lip-hint">{t.localHint}</p>}
       {notice && <p role="status">{notice}</p>}
       {error && <p className="lip-error" role="alert">{error}</p>}
