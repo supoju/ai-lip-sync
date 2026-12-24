@@ -1,0 +1,150 @@
+{
+  "title": "AI Lip Sync — Free Dialogue Sync for Video",
+  "description": "Use AI Lip Sync to match an existing video to your own speech recording in your browser. Preview the edit and export free without a watermark.",
+  "h1": "AI Lip Sync for Your Footage",
+  "heroText": "AI Lip Sync helps you fit a new speech recording to an existing video without reshooting. Export a playable, watermark-free clip for free within the limits below, without signing in; [your footage stays in your browser](/privacy/).",
+  "ctas": [
+    {
+      "label": "Sync a video",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "before-after",
+      "title": "What changes on screen",
+      "body": "A comparison is most useful when all versions show the same moment in the shot. Start with a word that makes the speaker close their lips, such as ‘before.’",
+      "items": [
+        {
+          "title": "Original",
+          "body": "Use the original audio to find where the lips close in the source take. Note the frame just before the mouth opens again."
+        },
+        {
+          "title": "Audio swap only",
+          "body": "Listen to the new line over the untouched picture as a reference. A consonant heard while the mouth is still open is a visible mismatch even if the line starts on time."
+        },
+        {
+          "title": "Adjusted picture",
+          "body": "Compare the lip movement against the new consonant on the same timeline. Watch the frames either side of the edit for a jawline that jumps or a mouth shape that holds too long."
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Fit the new line",
+      "body": "Start with two files: the take you want to keep and your replacement audio. A corrected product name or a short pickup line is a useful first edit.",
+      "steps": [
+        {
+          "title": "Choose the part to keep",
+          "body": "In the video preview, find the shot boundaries. Trim the clip to the line that needs work and trim the recording to remove any countdown or false start."
+        },
+        {
+          "title": "Mark the mouth positions",
+          "body": "Identify the mouth area and mark key moments in the line yourself. The tool adjusts the picture between those marks; it does not listen for individual speech sounds and choose mouth shapes for you."
+        },
+        {
+          "title": "Check the whole line",
+          "body": "Watch from the breath before the first word through the pause after the last. If the beginning fits but the end drifts, check the delivery pace rather than moving the whole recording later."
+        },
+        {
+          "title": "Play the saved file",
+          "body": "After video export, open the download in the player or editor where you intend to use it. Check that sound starts as expected and that the last frame is still part of the same shot."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Choose a workable shot",
+      "body": "Use a single speaker with a clear view of their mouth. A steady, near-frontal shot leaves less room for visible distortion than a profile or a turn away from the camera.",
+      "items": [
+        {
+          "title": "Free export limits",
+          "body": "Free includes up to 5 exports per device each month, one job at a time, with clips up to 10 seconds and output up to 720p. See [plans and pricing](/pricing/) for longer clips."
+        },
+        {
+          "title": "File size",
+          "body": "Free accepts a video file up to 50 MB. The speech recording can be up to 25 MB. If the source file exceeds the limit, make a shorter copy in your editor before bringing it here."
+        },
+        {
+          "title": "Obstructions and large changes",
+          "body": "A hand or microphone across the lips hides details the edit needs. If the new line calls for a much wider opening than the source take contains, a new shot may look better."
+        },
+        {
+          "title": "What needs another tool",
+          "body": "This workflow is for live-action dialogue, not still photos, several speakers in one shot, pets, cartoons, translation or singing. Bring the speech ready to use rather than a script to be voiced."
+        }
+      ]
+    },
+    {
+      "id": "recording",
+      "title": "Record a usable pickup",
+      "body": "Match the pace and emphasis of the take you plan to keep. A recording can sound good on its own and still be hard to fit if every pause falls in a different place.",
+      "items": [
+        {
+          "title": "Leave room at the ends",
+          "body": "Keep a little room around the line when you record. A clipped inhale or the tail of a missing syllable cannot be brought back by adjusting the picture."
+        },
+        {
+          "title": "Keep the timing deliberate",
+          "body": "Read the line while watching the original take with its sound off. Try to land stressed words near the speaker’s strongest gestures, especially if a nod was part of the original delivery."
+        },
+        {
+          "title": "Prepare the final sound",
+          "body": "If you need room tone or other production sound underneath the replacement line, prepare that mix separately. Keep an untouched copy of the take so you can return to the full recording later."
+        }
+      ]
+    },
+    {
+      "id": "compatibility",
+      "title": "When a file won't play",
+      "body": "Browser compatibility depends in part on how a file was encoded, not just the extension in its name. [Browser media documentation](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API) explains why reading and writing video are separate operations (read December 24, 2026).",
+      "items": [
+        {
+          "title": "Check the source first",
+          "body": "Play each file outside the browser to check that it is intact. If the original plays there but will not open here, save a freshly encoded copy rather than renaming the file."
+        },
+        {
+          "title": "Keep the source copy",
+          "body": "A media container holds one or more tracks, as this [browser media guide](https://mediabunny.dev/guide/introduction) explains (read December 24, 2026). Keep your original if you may need its other tracks in an edit later."
+        }
+      ]
+    },
+    {
+      "id": "return",
+      "title": "Ready to fit your line?",
+      "body": "[Sync your video](#tool)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Will the export increase the resolution of my footage?",
+      "answer": "No. The export ceiling does not upscale a lower-resolution source."
+    },
+    {
+      "question": "What if the new line is much longer than the shot?",
+      "answer": "Record a tighter reading or find a longer take. Changing the mouth area cannot add time to the source performance; don't cut off the end of a word to force a fit."
+    },
+    {
+      "question": "Can I use footage from someone else?",
+      "answer": "Use it only if you have permission to edit and share both the footage and the recording. Make sure any new dialogue attributed to the person on screen is authorized."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "AI Lip Sync",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web browser",
+        "url": "https://site.example/",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    ]
+  }
+}

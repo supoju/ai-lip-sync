@@ -1,0 +1,30 @@
+{
+  "title": "Cookie Policy | AI Lip Sync",
+  "description": "Understand browser storage, how it differs from processing your media, and how to manage site data on your device.",
+  "h1": "Cookie Policy",
+  "heroText": "This page explains how to manage browser storage for AI Lip Sync, an independent site run by its owner.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "browser-storage",
+      "title": "Cookies and site data",
+      "body": "Cookies are small pieces of information a browser can store for a website. Local processing of media in the free editor is a separate activity; see the [privacy notice](/privacy/) for how your files are handled."
+    },
+    {
+      "id": "manage-cookies",
+      "title": "Manage site data",
+      "body": "Use your browser settings to remove cookies and other stored data for this site. Clearing site data can sign you out or reset saved settings."
+    },
+    {
+      "id": "questions",
+      "title": "Questions about storage",
+      "body": "If you have a question about an entry in your browser’s site data, [write through the contact form](/contact/) with its name and the page you were using."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Cookie Policy",
+    "url": "https://site.example/cookies/"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "available": [
+    "/images/entities/successful-exports.svg",
+    "/images/entities/maximum-clip-length.svg",
+    "/images/entities/maximum-video-file-size.svg",
+    "/images/entities/maximum-export-resolution.svg"
+  ],
+  "missing": []
+}

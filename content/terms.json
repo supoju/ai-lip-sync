@@ -1,0 +1,30 @@
+{
+  "title": "Terms of Use | AI Lip Sync",
+  "description": "Read the terms for editing dialogue with your own footage and speech recordings, and for sharing the edited result.",
+  "h1": "Terms of Use",
+  "heroText": "AI Lip Sync is an independent site run by its owner. Use the editor only with footage and replacement audio you have permission to edit.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "acceptable-use",
+      "title": "Permission to edit",
+      "body": "Do not use the editor to impersonate someone, misrepresent what they said, or create unlawful content. Before sharing a video export, make sure your permissions cover publishing the edited footage and recording."
+    },
+    {
+      "id": "tool-use",
+      "title": "Using the editor",
+      "body": "The free browser editor is designed for dialogue edits with a single speaker. Check the [free dialogue editor](/) for supported formats and limits, and review the edited clip before sharing it."
+    },
+    {
+      "id": "purchases",
+      "title": "Paid purchases",
+      "body": "Check the [plan prices and billing periods](/pricing/) before choosing a paid option. For help with an existing charge, see [refund requests](/refund/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Terms of Use",
+    "url": "https://site.example/terms/"
+  }
+}

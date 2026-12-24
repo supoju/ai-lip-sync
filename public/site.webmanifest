@@ -1,0 +1,16 @@
+{
+  "name": "AI Lip Sync",
+  "short_name": "AI Lip Sync",
+  "description": "Adjust mouth movement to your own dialogue recording, preview the change, and export your clip locally.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#eaf4fa",
+  "theme_color": "#eaf4fa",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

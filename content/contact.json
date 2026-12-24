@@ -1,0 +1,43 @@
+{
+  "title": "AI Lip Sync Contact",
+  "description": "Send a message about an edit, a file that won't open, billing, or a privacy request using the AI Lip Sync contact form.",
+  "h1": "Contact AI Lip Sync",
+  "heroText": "Use this form to send a message to the site owner. Include a reply address and describe what happened without attaching your footage or recording.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-to-include",
+      "title": "What to include",
+      "body": "",
+      "items": [
+        {
+          "title": "An edit or export problem",
+          "body": "Tell us your browser and device, the types of files you selected, where the edit went wrong and what you expected to see or hear. Include any error text."
+        },
+        {
+          "title": "A missing feature",
+          "body": "Describe the edit you were trying to finish and what you had to do outside the tool."
+        },
+        {
+          "title": "Billing",
+          "body": "Include the plan name and the order reference from your receipt, never a card number or password."
+        },
+        {
+          "title": "Privacy or deletion",
+          "body": "State what information the request concerns and whether you want to access, correct or delete it. See the [privacy policy](/privacy/) for what the site handles."
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "title": "What support can do",
+      "body": "Support can look into how the editor behaved, but cannot edit a clip for you or recover an unsaved local draft."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "name": "Contact AI Lip Sync",
+    "url": "https://site.example/contact/"
+  }
+}

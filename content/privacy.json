@@ -1,0 +1,46 @@
+{
+  "title": "AI Lip Sync Privacy",
+  "description": "See what stays in your browser when you edit dialogue and what is handled separately for sign-in and payment.",
+  "h1": "Privacy at AI Lip Sync",
+  "heroText": "AI Lip Sync is an independent site run by its owner. This policy explains what happens to your media and the information you provide separately.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "media",
+      "title": "Your video and recording",
+      "body": "The [editing tool](/) uses local processing: your browser handles the files and edit settings for your request without uploading them. The tool does not keep them afterward unless you save them."
+    },
+    {
+      "id": "account",
+      "title": "Sign-in and payment",
+      "body": "The sign-in provider handles your account email for access, purchases, receipts and notices while the account is open; you can request deletion after closing it. The hosted payment provider holds payment details; AI Lip Sync does not store them."
+    },
+    {
+      "id": "requests",
+      "title": "Your privacy choices",
+      "body": "Use the [contact form](/contact/) to ask about access, correction or deletion of your information. See the [cookie notice](/cookies/) for the cookies used by sign-in and checkout."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "AI Lip Sync",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Privacy",
+            "item": "https://site.example/privacy/"
+          }
+        ]
+      }
+    ]
+  }
+}

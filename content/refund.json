@@ -1,0 +1,30 @@
+{
+  "title": "Refund Requests | AI Lip Sync",
+  "description": "Find out what to include when requesting a refund or reporting a charge for a paid edit or subscription.",
+  "h1": "Refund Requests",
+  "heroText": "For a refund request or a charge you don’t recognize, have your order details ready. AI Lip Sync is an independent site run by its owner.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "request-refund",
+      "title": "Request a refund",
+      "body": "Use the [billing contact form](/contact/) and include the order reference if available, the charge date and amount, and the reason for your request. Do not include your full card number or security code."
+    },
+    {
+      "id": "edit-problems",
+      "title": "Report an edit problem",
+      "body": "If the charge relates to an edit that did not finish, include the error you saw, the audio duration, and your browser. You do not need to attach the source recordings to your first message."
+    },
+    {
+      "id": "renewals",
+      "title": "Refunds and renewals",
+      "body": "Asking for a refund is separate from stopping future renewals. If you need both, say so in your message; see [plan billing periods](/pricing/) if you need to identify the charge."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Refund Requests",
+    "url": "https://site.example/refund/"
+  }
+}
