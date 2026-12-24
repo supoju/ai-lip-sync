@@ -5,8 +5,10 @@ import { Dropzone, Field, Fields, PrimaryAction, ToolFrame } from '@/components/
 import { type UiStrings, formatMessage } from '@/lib/ui-strings';
 import { createEditSession, regionFromCorners, setOpeningGuide } from '@/lib/lip-sync-session';
 import type { ExportKind, Source, Speech, Timeline, Window as ClipWindow } from '@/lib/lip-sync-media';
+import { approvedRelease } from '@/lib/edtalk-assets';
 import type { MouthRegion } from '@/lib/lip-sync-geometry';
 
+const automaticRelease = approvedRelease();
 const load = () => import('@/lib/lip-sync-media');
 type Input = 'video' | 'speech';
 type Mode = 'original' | 'replacement' | 'edited';
@@ -135,7 +137,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
   const unavailable = !video || !speech || isReading || checking || (!kind && !formatFailure);
   const action = working ? t.preparing : isReading ? t.reading : !video ? t.addVideo : !speech ? t.addSpeech : checking ? t.openingFiles : formatFailure ? t.retryExportCheck : !kind ? t.chooseFormat : t.start;
 
-  async function prepare() {
+  async function prepare(automatic = false) {
     if (job.current) return;
     if (!video || !speech) { inputs.current[!video ? 'video' : 'speech']?.focus(); return; }
     if (isReading || checking) return;
@@ -144,27 +146,52 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
       if (support?.length) document.getElementById('lip-format')?.focus();
       return;
     }
+    if (automatic && (!automaticRelease || kind !== 'mp4')) return;
     stopTrim();
     player.current?.pause();
     setNotice('');
     setError('');
     setPreviewError('');
-    let engine: Awaited<ReturnType<typeof load>>;
-    try { engine = await load(); } catch { setReason('load'); setError(t.loadError); return; }
-    if (job.current) return;
-    const range = engine.overlap(timeline);
-    if (!range) { setReason('overlap'); setError(t.noOverlap); return; }
     const controller = new AbortController();
     job.current = controller;
     setWorking(true);
     setProgress(0);
     setStage(t.preparing);
+    let model: Awaited<ReturnType<typeof import('@/lib/edtalk-runner').createEDTalk>> | undefined;
+    let inferenceErrors: typeof import('@/lib/edtalk-runner').EDTalkError | undefined;
     try {
-      const hasMouthEdits = Boolean(region && guides.length);
+      let engine: Awaited<ReturnType<typeof load>>;
+      try { engine = await load(); } catch {
+        if (controller.signal.aborted) setNotice(t.renderCancelled);
+        else { setReason('load'); setError(t.loadError); }
+        return;
+      }
+      controller.signal.throwIfAborted();
+      const range = engine.overlap(timeline);
+      if (!range) { setReason('overlap'); setError(t.noOverlap); return; }
+      if (automatic && automaticRelease) {
+        if (!isSecureContext || typeof WebAssembly !== 'object' || !globalThis.crypto?.subtle) {
+          setReason('compatibility'); setError(t.automaticCompatibility); return;
+        }
+        const gpu = Boolean(await (navigator as Navigator & { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu?.requestAdapter().catch(() => null));
+        controller.signal.throwIfAborted();
+        const adapter = await import('@/lib/edtalk-runner').catch(() => undefined);
+        controller.signal.throwIfAborted();
+        if (!adapter) { setReason('load'); setError(t.automaticLoadError); return; }
+        inferenceErrors = adapter.EDTalkError;
+        model = await adapter.createEDTalk({ release: automaticRelease, speech, window: range, signal: controller.signal, gpu,
+          progress: (step, bytes, total) => {
+            setStage(step === 'download' ? t.modelDownload : step === 'cache' ? t.modelCache : step === 'store' ? t.modelStore : step === 'runtime' ? t.modelRuntime : step === 'model' ? t.modelOpen : t.modelSpeech);
+            if (bytes !== undefined && total) setProgress(Math.round(45 * bytes / total));
+          },
+        });
+      }
+      const hasMouthEdits = automatic || Boolean(region && guides.length);
       const run = (edited: boolean, base: number, share: number) => engine.renderClip({
-        source: video, speech, window: range, guide: edited ? region : undefined, keyframes: edited ? guides : [], kind, signal: controller.signal,
+        source: video, speech, window: range, guide: edited && !automatic ? region : undefined, keyframes: edited && !automatic ? guides : [], kind, signal: controller.signal,
+        transformFrame: edited ? model?.transformFrame : undefined,
         onProgress: (value, step) => {
-          setProgress(Math.round(100 * base + share * value));
+          setProgress(Math.round((automatic ? 45 : 0) + (automatic ? .55 : 1) * (100 * base + share * value)));
           setStage(step === 'frames' ? t.rendering : step === 'audio' ? t.encodingSpeech : t.finalizing);
         },
       });
@@ -184,10 +211,15 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
           if (top < 0 || bottom > window.innerHeight) node.scrollIntoView({ block: 'start' });
         }
       });
-    } catch {
+    } catch (cause) {
       if (controller.signal.aborted) setNotice(t.renderCancelled);
+      else if (inferenceErrors && cause instanceof inferenceErrors) {
+        setReason(cause.stage);
+        setError(cause.stage === 'runtime' ? t.automaticLoadError : cause.stage === 'assets' ? t.automaticAssetError : cause.stage === 'face' ? t.automaticFaceError : t.automaticModelError);
+      }
       else { setReason('render'); setError(t.renderError); }
     } finally {
+      await model?.close().catch(() => {});
       job.current = null;
       setWorking(false);
     }
@@ -345,6 +377,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
       {support && !support.length && <p className="lip-error" role="alert">{t.codecError}</p>}
       {support?.includes('webm') && !support.includes('mp4') && <div className="lip-format"><p>{t.webmHint}</p><Field label={t.exportFormat} htmlFor="lip-format"><select id="lip-format" value={kind ?? ''} disabled={working} onChange={event => setKind(event.currentTarget.value === 'webm' ? 'webm' : undefined)}><option value="">{t.selectFormat}</option><option value="webm">WebM</option></select></Field></div>}
       <PrimaryAction data-tool-action="run" aria-disabled={unavailable || working} aria-busy={working} onClick={() => { void prepare().catch(() => { setReason('render'); setError(t.renderError); }); }}>{action}</PrimaryAction>
+      {automaticRelease && video && speech && kind === 'mp4' && !working && <button type="button" className="ss-secondary" disabled={unavailable} onClick={() => { void prepare(true).catch(() => { setReason('render'); setError(t.renderError); }); }}>{t.automaticGenerate}</button>}
       {working ? <div className="lip-progress"><p role="status">{stage} {progress}%</p><progress max={100} value={progress} aria-label={stage} /><button type="button" className="ss-secondary" onClick={() => job.current?.abort()}>{t.cancel}</button></div> : <p className="lip-hint">{t.localHint}</p>}
       {notice && <p role="status">{notice}</p>}
       {error && <p className="lip-error" role="alert">{error}</p>}

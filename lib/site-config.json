@@ -842,6 +842,7 @@
     }
   ],
   "footerNote": "AI Lip Sync is an independent site run by its owner.",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -850,5 +851,7 @@
       "payment_platform"
     ]
   },
-  "attribution": false
+  "analyticsTags": {
+    "ga4": "G-4QFQE1T85X"
+  }
 }

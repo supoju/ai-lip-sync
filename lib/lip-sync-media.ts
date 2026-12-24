@@ -75,9 +75,10 @@ export async function supportedFormats(source: Source, speech: Speech): Promise<
   return kinds.filter((_, i) => supported[i]);
 }
 
-export async function renderClip({ source, speech, window, guide, keyframes, kind, signal, onProgress }: {
+export async function renderClip({ source, speech, window, guide, keyframes, kind, signal, onProgress, transformFrame }: {
   source: Source; speech: Speech; window: Window; guide?: MouthRegion; keyframes: MouthGuide[];
   kind: ExportKind; signal?: AbortSignal; onProgress?: (progress: number, stage: RenderStage) => void;
+  transformFrame?: (frame: CanvasRenderingContext2D, elapsedSeconds: number) => Promise<void>;
 }): Promise<RenderedClip> {
   signal?.throwIfAborted();
   const { width, height } = dimensions(source);
@@ -133,7 +134,9 @@ export async function renderClip({ source, speech, window, guide, keyframes, kin
       const t = i / fps;
       const dt = Math.min(duration - t, 1 / fps);
       ctx.drawImage(frame.canvas, 0, 0, width, height);
-      if (guide) warpMouth(ctx, guide, openingAt(keyframes, start + t));
+      if (transformFrame) await transformFrame(ctx, t);
+      else if (guide) warpMouth(ctx, guide, openingAt(keyframes, start + t));
+      signal?.throwIfAborted();
       await frames.add(t, dt);
       await feedAudio(t + dt);
       i++;

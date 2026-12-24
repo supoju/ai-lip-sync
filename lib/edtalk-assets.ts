@@ -1,0 +1,89 @@
+// Only deployment-supplied, independently cleared assets may be used. No default model host.
+export type Asset = { url: string; bytes: number; sha256: string };
+export type EDTalkRelease = { version: string; model: Asset; landmarks: Asset };
+export const EDTALK_BYTES = 270_681_365;
+const namespace = 'ai-lip-sync/edtalk/';
+
+export function approvedRelease(raw = process.env.NEXT_PUBLIC_EDTALK_RELEASE): EDTalkRelease | undefined {
+  if (!raw) return;
+  try {
+    const config = JSON.parse(raw);
+    if (config.releaseApproved !== true || typeof config.version !== 'string' || !/^[a-z0-9][a-z0-9.-]{0,63}$/i.test(config.version)) return;
+    const asset = (value: Asset, filename: string, expectedBytes?: number): Asset => {
+      const url = new URL(value.url);
+      if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || !url.pathname.endsWith(`/${config.version}/${filename}`) || !Number.isSafeInteger(value.bytes) || value.bytes <= 0 || value.bytes > EDTALK_BYTES || (expectedBytes !== undefined && value.bytes !== expectedBytes) || typeof value.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(value.sha256)) throw new Error('Invalid asset manifest');
+      return { url: url.href, bytes: value.bytes, sha256: value.sha256 };
+    };
+    return { version: config.version, model: asset(config.model, 'edtalk_256.onnx', EDTALK_BYTES), landmarks: asset(config.landmarks, 'face_landmarker.task') };
+  } catch { return undefined; }
+}
+
+export async function clearModelCache(): Promise<void> {
+  const keys = (await caches.keys()).filter(key => key.startsWith(namespace));
+  await Promise.all(keys.map(key => caches.delete(key)));
+}
+
+async function readBytes(response: Response, asset: Asset, signal: AbortSignal, progress: (bytes: number) => void) {
+  signal.throwIfAborted();
+  if (!response.ok || !response.body) throw new Error('Model response unavailable');
+  const reader = response.body.getReader();
+  const bytes = new Uint8Array(asset.bytes);
+  const abort = () => { void reader.cancel().catch(() => {}); };
+  signal.addEventListener('abort', abort, { once: true });
+  let length = 0;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      signal.throwIfAborted();
+      if (done) break;
+      if (length + value.byteLength > bytes.length) throw new Error('Unexpected model size');
+      bytes.set(value, length);
+      length += value.byteLength;
+      progress(length);
+    }
+    if (length !== bytes.length) throw new Error('Incomplete model response');
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    signal.throwIfAborted();
+    if (Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('') !== asset.sha256) throw new Error('Model integrity check failed');
+    return bytes;
+  } finally {
+    signal.removeEventListener('abort', abort);
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
+
+type AssetProgress = (phase: 'cache' | 'download' | 'store', bytes: number, total: number) => void;
+export async function loadModelAsset(version: string, asset: Asset, signal: AbortSignal, progress: AssetProgress) {
+  signal.throwIfAborted();
+  let cache: Cache | undefined;
+  const key = `${namespace}${version}/${asset.sha256}`;
+  try { cache = await globalThis.caches?.open(key); } catch { /* storage is optional */ }
+  if (cache) {
+    try {
+      const cached = await cache.match(asset.url);
+      if (cached) return { bytes: await readBytes(cached, asset, signal, length => progress('cache', length, asset.bytes)), cached: true };
+    } catch {
+      signal.throwIfAborted();
+      await cache.delete(asset.url).catch(() => {});
+    }
+  }
+  signal.throwIfAborted();
+  progress('download', 0, asset.bytes);
+  const response = await fetch(asset.url, { signal, credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer' });
+  const bytes = await readBytes(response, asset, signal, length => progress('download', length, asset.bytes));
+  let cached = false;
+  if (cache) {
+    try {
+      const storage = await navigator.storage?.estimate?.();
+      signal.throwIfAborted();
+      if (!storage || storage.quota === undefined || storage.usage === undefined || storage.quota - storage.usage >= asset.bytes) {
+        progress('store', asset.bytes, asset.bytes);
+        await cache.put(asset.url, new Response(bytes, { headers: { 'Content-Type': 'application/octet-stream' } }));
+        cached = true;
+      }
+    } catch { /* quota/private mode may reject, but verified bytes can still be used */ }
+  }
+  signal.throwIfAborted();
+  return { bytes, cached };
+}
