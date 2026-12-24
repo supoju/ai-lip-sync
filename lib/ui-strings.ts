@@ -17,6 +17,7 @@
 
 /** Every string the site's code uses, in the primary language. */
 const primary = {
+  contactName: 'Name',
   contactEmail: 'Reply email',
   contactMessage: 'Message',
   contactSend: 'Send message',

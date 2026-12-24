@@ -61,7 +61,7 @@ export async function handleContact(request, env) {
     if (!row.results?.length) return apiJson({ error: "rate_limited" }, 429, { "Retry-After": String(Math.ceil((expiry - now) / 1000)) });
     const payload = JSON.stringify({ name, email, message });
     await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, path, payload, name, email, message, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-      .bind(crypto.randomUUID(), "/contact/", payload, name, email, message, new Date(now).toISOString()).run();
+      .bind(`msg_${crypto.randomUUID().replaceAll('-', '').slice(0, 16)}`, "/contact/", payload, name, email, message, new Date(now).toISOString()).run();
     return apiJson({ ok: true });
   } catch {
     return apiJson({ error: "contact_unavailable" }, 503);

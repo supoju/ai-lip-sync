@@ -322,7 +322,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
   </div> : undefined;
 
   return <div data-capability="lip-sync" data-operation="lip-sync" data-state={working ? 'working' : error ? 'error' : result ? 'result' : video && speech ? 'ready' : 'idle'} data-task-reason={error ? reason : undefined}>
-    <ToolFrame id="tool" className="lip-editor" label={t.toolLabel} options={settings} optionsLabel={t.options}>
+    <ToolFrame id="lip-sync-editor" className="lip-editor" label={t.toolLabel} options={settings} optionsLabel={t.options}>
       <div className="lip-inputs">{files('video')}{files('speech')}</div>
       {speech && <svg className="lip-wave" width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none" role="img" aria-label={t.speechTrack}>{speech.peaks.map((peak, index, all) => <path key={index} d={`M${(index + .5) * 120 / all.length} ${12 - peak * 11}v${Math.max(1, peak * 22)}`} stroke="currentColor" strokeWidth={.6} />)}</svg>}
       {support && !support.length && <p className="lip-error" role="alert">{t.codecError}</p>}

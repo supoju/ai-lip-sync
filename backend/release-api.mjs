@@ -4,7 +4,7 @@ const paymentRoutes = new Map([
   ['/api/pay/status', 'GET'], ['/api/pay/plan', 'GET'],
 ]);
 const fields = new Set(['site_version_id', 'retry', 'format', 'duration', 'capability', 'operation', 'tool', 'reason', 'where', 'moment', 'offer', 'offer_id', 'plan', 'plan_id', 'variant', 'experiment', 'entrance', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content']);
-const events = new Set(['page_view', 'task_start', 'task_complete', 'task_error', 'price_view', 'paywall_shown', 'cta_click', 'download', 'export', 'export_complete']);
+const events = new Set(['page_view', 'file_selected', 'file_ready', 'stylesheet_error', 'stylesheet_recovered', 'task_start', 'task_complete', 'task_error', 'price_view', 'paywall_shown', 'cta_click', 'download', 'export', 'export_complete']);
 const json = (body, status = 200, headers = {}) => Response.json(body, {status, headers: {'Cache-Control': 'no-store', ...headers}});
 
 export async function handleReleaseApi(request, env) {
