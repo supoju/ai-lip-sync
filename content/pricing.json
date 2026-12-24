@@ -18,15 +18,15 @@
       "items": [
         {
           "title": "Free",
-          "body": "$0. Finish a short dialogue edit without an account."
+          "body": "$0. [Open the editor](/#tool) to finish a short dialogue edit without an account."
         },
         {
           "title": "Single Edit",
-          "body": "$4.99 once. Finish one higher-resolution edit without a subscription."
+          "body": "$4.99 once. For one higher-resolution edit without a subscription."
         },
         {
           "title": "Creator",
-          "body": "$7.62 for the first month for new customers, then $9.90/month."
+          "body": "$7.62 for the first month for new customers, then $9.90/month. For regular dialogue edits."
         },
         {
           "title": "Creator",
@@ -34,7 +34,7 @@
         },
         {
           "title": "Studio",
-          "body": "$19 a month. For longer dialogue edits."
+          "body": "$19 a month. For longer takes and higher-resolution footage."
         },
         {
           "title": "Studio",
@@ -45,7 +45,7 @@
     {
       "id": "comparison",
       "title": "Compare export limits",
-      "body": "Limits are the same for monthly and yearly billing on the same plan.",
+      "body": "Monthly and yearly billing have the same export allowances on the same plan.",
       "table": {
         "caption": "Allowances and clip limits by plan",
         "columns": [
@@ -98,7 +98,7 @@
     {
       "id": "payment",
       "title": "Card payment",
-      "body": "Hosted card checkout. [How payment details are handled](/privacy/)."
+      "body": "The payment provider handles card details on its own checkout page. See the [privacy policy](/privacy/) for what the site stores."
     },
     {
       "id": "faq",
@@ -109,19 +109,19 @@
   "faq": [
     {
       "question": "What will I pay at checkout?",
-      "answer": "Hosted checkout shows the amount due today, including any applicable tax, before you confirm."
+      "answer": "The checkout total includes any applicable tax and is shown before you confirm."
     },
     {
       "question": "Do unused subscription exports carry over?",
-      "answer": "No. The allowance refreshes monthly even on a yearly subscription. Previews, failed exports and re-downloading the same completed export do not use another export."
+      "answer": "No. The allowance refreshes monthly, including on yearly subscriptions. A preview, failed export or repeat download of the same completed export doesn’t use another export."
     },
     {
       "question": "How do I stop renewal?",
-      "answer": "Cancel your subscription before its next renewal. You keep access through the paid period. If you need help finding the cancellation option, [contact the site](/contact/)."
+      "answer": "Cancel before your next renewal. You keep access through the end of the paid period. If you need help finding the cancellation option, [contact the site](/contact/)."
     },
     {
       "question": "How do I ask for a refund?",
-      "answer": "Check the [refund policy](/refund/) for eligibility and how to send a request."
+      "answer": "See the [refund policy](/refund/) for eligibility and how to send a request."
     },
     {
       "question": "Is there a limit on the recording file?",

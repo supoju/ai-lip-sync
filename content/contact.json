@@ -8,30 +8,30 @@
     {
       "id": "what-to-include",
       "title": "What to include",
-      "body": "",
+      "body": "You don’t need to attach your footage or recording to report an issue.",
       "items": [
         {
           "title": "An edit or export problem",
-          "body": "Tell us your browser and device, the types of files you selected, where the edit went wrong and what you expected to see or hear. Include any error text."
+          "body": "Tell us your browser and device, the file types and which action failed. For example, say whether ‘Render lip sync’ failed or the downloaded file wouldn’t play. Include the error text if you saw one."
         },
         {
           "title": "A missing feature",
-          "body": "Describe the edit you were trying to finish and what you had to do outside the tool."
+          "body": "Describe the edit you wanted to make and where the editor stopped fitting your workflow."
         },
         {
           "title": "Billing",
-          "body": "Include the plan name and the order reference from your receipt, never a card number or password."
+          "body": "Include the plan name and the order reference from your receipt. Don’t send card numbers or passwords."
         },
         {
           "title": "Privacy or deletion",
-          "body": "State what information the request concerns and whether you want to access, correct or delete it. See the [privacy policy](/privacy/) for what the site handles."
+          "body": "Tell us what information you want to access, correct or delete. The [privacy policy](/privacy/) explains what the site handles."
         }
       ]
     },
     {
       "id": "scope",
       "title": "What support can do",
-      "body": "Support can look into how the editor behaved, but cannot edit a clip for you or recover an unsaved local draft."
+      "body": "We can investigate how the editor behaved. We can’t recover a draft you didn’t save or make changes to a clip stored on your device."
     }
   ],
   "schema": {

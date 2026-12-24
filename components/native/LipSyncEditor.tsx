@@ -164,7 +164,10 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
       setResult({ edited: editedUrl, replacement: replacementUrl, original: URL.createObjectURL(video.file), range, kind });
       requestAnimationFrame(() => {
         const node = output.current;
-        if (node && node.getBoundingClientRect().bottom > window.innerHeight) node.scrollIntoView({ block: 'center' });
+        if (node) {
+          const { top, bottom } = node.getBoundingClientRect();
+          if (top < 0 || bottom > window.innerHeight) node.scrollIntoView({ block: 'start' });
+        }
       });
     } catch {
       if (controller.signal.aborted) setNotice(t.renderCancelled);
