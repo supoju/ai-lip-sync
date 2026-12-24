@@ -1,53 +1,13 @@
 {
   "title": "AI Lip Sync Pricing",
-  "description": "Compare AI Lip Sync pricing for free short edits, a single purchase, or recurring dialogue work. See what each plan includes before paying.",
+  "description": "Edit a short dialogue clip for free without an account. Compare the planned AI Lip Sync options for longer clips and higher-resolution exports.",
   "h1": "AI Lip Sync Pricing",
-  "heroText": "AI Lip Sync pricing covers a short edit you can finish for free, a one-off job that needs more room, and regular dialogue work.",
+  "heroText": "Edit a short clip free without an account. Paid plans are not available yet.",
   "ctas": [
     {
       "label": "Edit for free",
       "href": "/",
       "primary": false
-    },
-    {
-      "label": "Buy one edit",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "single",
-      "provider": "stripe"
-    },
-    {
-      "label": "Choose Creator monthly",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "creator",
-      "provider": "stripe"
-    },
-    {
-      "label": "Choose Creator yearly",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "creator-year",
-      "provider": "stripe"
-    },
-    {
-      "label": "Choose Studio monthly",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio",
-      "provider": "stripe"
-    },
-    {
-      "label": "Choose Studio yearly",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio-year",
-      "provider": "stripe"
     }
   ],
   "sections": [

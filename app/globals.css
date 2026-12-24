@@ -45,32 +45,30 @@
 }
 
 .lip-header,.lip-footer{color:var(--ink);background:var(--panel,#fff)}
-.lip-header-row,.lip-footer-wrap{width:min(1120px,calc(100% - 2rem));margin-inline:auto}
+.lip-header-row,.lip-footer-wrap{width:min(var(--ss-feature),calc(100% - 2 * var(--ss-gutter)));margin-inline:auto}
 .lip-header-row{display:flex;align-items:center;gap:2rem;min-height:64px}
 .lip-brand{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;color:inherit;font-weight:750;text-decoration:none}
 .lip-brand img{display:block;flex:none}
 .lip-nav,.lip-footer-groups{display:flex;gap:1.5rem;align-items:center}
 .lip-nav a,.lip-footer a:not(.lip-brand){color:inherit;display:inline-flex;align-items:center;min-height:32px;text-underline-offset:.2em}
 .lip-nav a[aria-current=page]{font-weight:750;text-decoration:underline}
-.lip-account{margin-inline-start:auto}
 .lip-phone-menu{display:none}
 .lip-skip{position:fixed;z-index:50;inset:1rem auto auto 1rem;padding:.65rem 1rem;background:#fff;color:#132d44;transform:translateY(-200%)}
 .lip-skip:focus{transform:none}
 .lip-footer{background:var(--surface-alt,#eaf2f7);padding-block:3rem}
-.lip-footer-wrap{display:grid;grid-template-columns:1fr 2fr;gap:1.5rem;align-items:start}
-.lip-footer-groups{align-items:start;justify-content:space-between}
+.lip-footer-wrap{display:grid;grid-template-columns:1fr;gap:1.5rem;align-items:start;justify-items:start}
+.lip-footer-groups{align-items:start;justify-content:start;gap:clamp(1.5rem,5vw,4rem)}
 .lip-footer-groups h2{font-size:1rem;margin:0 0 .4rem}
 .lip-footer-groups ul{padding:0;margin:0;list-style:none}
 .lip-footer-note{grid-column:1/-1;margin:0}
 .lip-reading{max-inline-size:80ch;margin-inline:auto}
 @media(max-width:650px){
-  .lip-nav,.lip-account{display:none}
+  .lip-nav{display:none}
   .lip-header-row{min-height:56px;justify-content:space-between;gap:.5rem}
   .lip-phone-menu{display:block;position:relative}
   .lip-phone-menu summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding-inline:.8rem;border:1px solid #648096;border-radius:8px}
   .lip-phone-menu nav{position:absolute;z-index:20;inset:calc(100% + .4rem) 0 auto auto;min-width:12rem;display:grid;gap:.4rem;padding:.8rem;background:#fff;border-radius:10px;box-shadow:0 6px 22px #172a4430}
   .lip-phone-menu nav a{display:flex;align-items:center;min-height:44px;color:inherit}
-  .lip-footer-wrap{grid-template-columns:1fr}
   .lip-footer-groups{justify-content:start;flex-wrap:wrap}
 }
 

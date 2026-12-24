@@ -1,4 +1,6 @@
-import { AccountArea } from '@/components/AccountArea';
+'use client';
+
+import { usePathname } from 'next/navigation';
 import { SiteEvents } from '@/components/SiteEvents';
 import type { Route, SiteConfig } from '@/lib/site-config';
 import { uiStringsFor } from '@/lib/ui-strings';
@@ -10,20 +12,23 @@ function BrandLink({ config }: { config: SiteConfig }) {
   </a>;
 }
 
-export function SiteHeader({ config, route, currentPath }: { config: SiteConfig; route?: Route; currentPath?: string }) {
+function normalizePath(path: string) {
+  return path.replace(/\/+$/, '') || '/';
+}
+
+export function SiteHeader({ config }: { config: SiteConfig; route?: Route; currentPath?: string }) {
   const t = uiStringsFor(config.language);
-  const path = currentPath ?? route?.path;
-  const links = config.nav.map(link => <a key={link.href} href={link.href} aria-current={link.href === path ? 'page' : undefined}>{link.label}</a>);
+  const path = normalizePath(usePathname() ?? '/');
+  const links = config.nav.map(link => <a key={link.href} href={link.href} aria-current={link.href.startsWith('/') && !link.href.includes('#') && normalizePath(link.href) === path ? 'page' : undefined}>{link.label}</a>);
   return <>
     <a className="lip-skip" href="#main-content">{t.chromeSkip}</a>
     <header className="lip-header">
-      <div className="ss-lines lip-header-row">
+      <div className="lip-header-row">
         <BrandLink config={config} />
         <nav className="lip-nav" aria-label={t.chromeNavigation}>{links}</nav>
-        <div className="lip-account"><AccountArea /></div>
         <details className="lip-phone-menu">
           <summary>{t.chromeMenu}</summary>
-          <nav aria-label={t.chromeNavigation}>{links}<AccountArea layout="list" /></nav>
+          <nav aria-label={t.chromeNavigation}>{links}</nav>
         </details>
       </div>
     </header>
@@ -34,7 +39,7 @@ export function SiteHeader({ config, route, currentPath }: { config: SiteConfig;
 export function SiteFooter({ config }: { config: SiteConfig }) {
   const t = uiStringsFor(config.language);
   return <footer className="lip-footer">
-    <div className="ss-lines lip-footer-wrap">
+    <div className="lip-footer-wrap">
       <BrandLink config={config} />
       <nav aria-label={t.chromeFooter} className="lip-footer-groups">
         {config.footerGroups?.map(group => <div key={group.title}>

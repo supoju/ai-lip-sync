@@ -696,7 +696,7 @@
     "privacyNote": "影片、对白、引导点、预览和导出均在当前浏览器页面内处理。使用浏览器编解码接口和随站点交付、经过授权核对的封装代码；不调用外部推理服务，不上传素材或其派生数据。"
   }
 ],
-  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Given a video and a replacement speech recording, preview and trim both locally, regenerate the visible mouth motion to match the speech, compare on the same timeline, and export a playable watermark-free video."],"requiresAuth":true,"requiresBilling":false},
+  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Given a video and a replacement speech recording, preview and trim both locally, regenerate the visible mouth motion to match the speech, compare on the same timeline, and export a playable watermark-free video."],"requiresAuth":false,"requiresBilling":false},
   "publicSalesAllowed": false,
   "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in","payment_platform"]},
   "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
