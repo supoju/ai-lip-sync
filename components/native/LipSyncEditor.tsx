@@ -12,7 +12,8 @@ const automaticRelease = approvedRelease();
 const load = () => import('@/lib/lip-sync-media');
 type Input = 'video' | 'speech';
 type Mode = 'original' | 'replacement' | 'edited';
-type Result = { edited: string; replacement: string; original: string; range: ClipWindow; kind: ExportKind };
+type Result = { edited: string; replacement: string; original: string; range: ClipWindow; kind: ExportKind; method: Method };
+type Method = 'edtalk' | 'manual' | 'audio';
 const timeLabel = (seconds: number) => `${seconds.toFixed(2)} s`;
 const release = (result: Result) => Object.values({ edited: result.edited, replacement: result.replacement, original: result.original }).forEach(url => URL.revokeObjectURL(url));
 
@@ -134,19 +135,22 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
   }
 
   const isReading = Boolean(busy.video || busy.speech);
-  const unavailable = !video || !speech || isReading || checking || (!kind && !formatFailure);
-  const action = working ? t.preparing : isReading ? t.reading : !video ? t.addVideo : !speech ? t.addSpeech : checking ? t.openingFiles : formatFailure ? t.retryExportCheck : !kind ? t.chooseFormat : t.start;
+  const unavailable = !video || !speech || isReading || checking;
+  const action = working ? t.preparing : isReading ? t.reading : !video ? t.addVideo : !speech ? t.addSpeech : checking ? t.openingFiles : formatFailure ? t.retryExportCheck : t.automaticGenerate;
 
-  async function prepare(automatic = false) {
+  async function prepare(method: Method) {
+    const automatic = method === 'edtalk';
     if (job.current) return;
     if (!video || !speech) { inputs.current[!video ? 'video' : 'speech']?.focus(); return; }
     if (isReading || checking) return;
+    if (automatic && !automaticRelease) { setReason('approval'); setError(t.automaticUnavailable); return; }
     if (formatFailure) { retryFormats(attempt => attempt + 1); return; }
-    if (!kind) {
+    if (automatic && !support?.includes('mp4')) { setReason('mp4'); setError(t.automaticMp4Error); return; }
+    const exportKind = automatic ? 'mp4' : kind;
+    if (!exportKind) {
       if (support?.length) document.getElementById('lip-format')?.focus();
       return;
     }
-    if (automatic && (!automaticRelease || kind !== 'mp4')) return;
     stopTrim();
     player.current?.pause();
     setNotice('');
@@ -186,9 +190,10 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
           },
         });
       }
-      const hasMouthEdits = automatic || Boolean(region && guides.length);
+      const hasMouthEdits = automatic || (method === 'manual' && Boolean(region && guides.length));
+      if (method === 'manual' && !hasMouthEdits) { setReason('guide'); setError(t.manualGuideRequired); return; }
       const run = (edited: boolean, base: number, share: number) => engine.renderClip({
-        source: video, speech, window: range, guide: edited && !automatic ? region : undefined, keyframes: edited && !automatic ? guides : [], kind, signal: controller.signal,
+        source: video, speech, window: range, guide: edited && !automatic ? region : undefined, keyframes: edited && !automatic ? guides : [], kind: exportKind, signal: controller.signal,
         transformFrame: edited ? model?.transformFrame : undefined,
         onProgress: (value, step) => {
           setProgress(Math.round((automatic ? 45 : 0) + (automatic ? .55 : 1) * (100 * base + share * value)));
@@ -203,7 +208,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
       pendingSeek.current = Math.min(range.duration, Math.max(0, playhead - range.start));
       setMode('edited');
       setStale(false);
-      setResult({ edited: editedUrl, replacement: replacementUrl, original: URL.createObjectURL(video.file), range, kind });
+      setResult({ edited: editedUrl, replacement: replacementUrl, original: URL.createObjectURL(video.file), range, kind: exportKind, method });
       requestAnimationFrame(() => {
         const node = output.current;
         if (node) {
@@ -223,6 +228,10 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
       job.current = null;
       setWorking(false);
     }
+  }
+
+  function start(method: Method) {
+    void prepare(method).catch(() => { setReason('render'); setError(t.renderError); });
   }
 
   function seek(value: number) {
@@ -376,13 +385,17 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
       {formatFailure && <p className="lip-error" role="alert">{formatFailure === 'load' ? t.loadError : t.exportCheckError}</p>}
       {support && !support.length && <p className="lip-error" role="alert">{t.codecError}</p>}
       {support?.includes('webm') && !support.includes('mp4') && <div className="lip-format"><p>{t.webmHint}</p><Field label={t.exportFormat} htmlFor="lip-format"><select id="lip-format" value={kind ?? ''} disabled={working} onChange={event => setKind(event.currentTarget.value === 'webm' ? 'webm' : undefined)}><option value="">{t.selectFormat}</option><option value="webm">WebM</option></select></Field></div>}
-      <PrimaryAction data-tool-action="run" aria-disabled={unavailable || working} aria-busy={working} onClick={() => { void prepare().catch(() => { setReason('render'); setError(t.renderError); }); }}>{action}</PrimaryAction>
-      {automaticRelease && video && speech && kind === 'mp4' && !working && <button type="button" className="ss-secondary" disabled={unavailable} onClick={() => { void prepare(true).catch(() => { setReason('render'); setError(t.renderError); }); }}>{t.automaticGenerate}</button>}
+      <PrimaryAction data-tool-action="run" aria-disabled={unavailable || working} aria-busy={working} onClick={() => start('edtalk')}>{action}</PrimaryAction>
+      {!automaticRelease && <p>{t.automaticUnavailable}</p>}
+      {video && speech && <details className="lip-options"><summary>{t.comparisonOptions}</summary>
+        <button type="button" className="ss-secondary" disabled={unavailable || working || (!kind && !formatFailure)} onClick={() => start('audio')}>{t.replacement}</button>
+        {region && guides.length > 0 && <button type="button" className="ss-secondary" disabled={unavailable || working || (!kind && !formatFailure)} onClick={() => start('manual')}>{t.manualPreview}</button>}
+      </details>}
       {working ? <div className="lip-progress"><p role="status">{stage} {progress}%</p><progress max={100} value={progress} aria-label={stage} /><button type="button" className="ss-secondary" onClick={() => job.current?.abort()}>{t.cancel}</button></div> : <p className="lip-hint">{t.localHint}</p>}
       {notice && <p role="status">{notice}</p>}
       {error && <p className="lip-error" role="alert">{error}</p>}
       {result && <div ref={output} className="lip-result" data-tool-output="edited-video" data-state="result">
-        <h2>{t.edited}</h2>
+        <h2>{result.method === 'edtalk' ? t.automaticResult : result.method === 'manual' ? t.manualResult : t.replacement}</h2>
         <div className="lip-result-body">
           <video ref={player} src={result[mode]} playsInline preload="metadata" aria-label={t[mode]} onLoadedMetadata={() => { if (player.current && pendingSeek.current !== null) { player.current.currentTime = pendingSeek.current; pendingSeek.current = null; } }} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onTimeUpdate={() => {
             const node = player.current;

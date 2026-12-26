@@ -843,6 +843,7 @@
   ],
   "footerNote": "AI Lip Sync is an independent site run by its owner.",
   "attribution": false,
+  "contactEmail": "hello@ailipsync.org",
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -852,6 +853,13 @@
     ]
   },
   "analyticsTags": {
-    "ga4": "G-4QFQE1T85X"
-  }
+    "ga4": "G-4QFQE1T85X",
+    "clarity": "zyuwaiu0k1",
+    "gtm": "GTM-NJQT5GGR",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "ailipsync.org"
+    }
+  },
+  "googleSiteVerification": "QXPf02YoaK-obM2kirwRfcmn0LIg1QljThLdiykO1OA"
 }
