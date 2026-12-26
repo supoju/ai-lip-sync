@@ -1,8 +1,8 @@
 {
   "title": "AI Lip Sync — Free Dialogue Sync for Video",
   "description": "Replace a spoken line in an existing video with your own recording. Compare an audio-only swap with the mouth-adjusted preview, then export in your browser.",
-  "h1": "AI Lip Sync for Your Footage",
-  "heroText": "AI Lip Sync helps you fit a new speech recording to an existing video without reshooting. Export a playable, watermark-free clip for free within the limits below, without signing in; [your footage stays in your browser](/privacy/).",
+  "h1": "AI Lip Sync for Video Dialogue",
+  "heroText": "Choose an MP4 video and a new voice recording (WAV or MP3). [Your files stay in your browser](/privacy/). Automatic lip sync is currently unavailable. Replacing the audio alone won’t change how the speaker’s lips move.",
   "ctas": [
     {
       "label": "Sync a video",
@@ -118,16 +118,20 @@
   ],
   "faq": [
     {
-      "question": "Will the export increase the resolution of my footage?",
-      "answer": "No. The export ceiling does not upscale a lower-resolution source."
+      "question": "How can I tell if the mouth matches the new recording?",
+      "answer": "Pause just before a word like “maybe.” The lips should come together for the first “m” and open for the vowel. Compare that moment with the original frame. If only the sound changed, the picture is still the original."
     },
     {
-      "question": "What if the new line is much longer than the shot?",
-      "answer": "Record a tighter reading or choose a longer take. The mouth guides change the picture, not how much footage is available."
+      "question": "Can I correct a name without recording the whole video again?",
+      "answer": "Try recording the full sentence around the name. Match the speaker’s pauses and emphasis so the new line fits the gestures in the shot."
     },
     {
-      "question": "Can I use footage from someone else?",
-      "answer": "Use footage and speech you have permission to edit and share. Make sure the person on screen has authorized the dialogue you attribute to them."
+      "question": "What if my new line runs longer than the original?",
+      "answer": "Shorten the wording or record another take. Check that the final word ends before the speaker turns away or the shot cuts."
+    },
+    {
+      "question": "Will exporting make my video sharper?",
+      "answer": "No. A higher export limit won’t add detail to the original footage."
     }
   ],
   "schema": {
