@@ -1,6 +1,6 @@
 {
   "title": "AI Lip Sync",
-  "description": "Adjust mouth movement to your own dialogue recording, preview the change, and export your clip locally.",
+  "description": "AI lip sync is currently unavailable. Learn how to check whether a new recording matches the speaker’s mouth movements and why swapping audio alone is not lip sync.",
   "brandName": "AI Lip Sync",
   "domain": "ai-lip-sync.shipsite-preview.dev",
   "language": "en",
@@ -10,7 +10,7 @@
       "path": "/",
       "contentKey": "home",
       "title": "AI Lip Sync — Free Dialogue Sync for Video",
-      "description": "Replace a spoken line in an existing video with your own recording. Compare an audio-only swap with the mouth-adjusted preview, then export in your browser.",
+      "description": "AI lip sync is currently unavailable. Learn how to check whether a new recording matches the speaker’s mouth movements and why swapping audio alone is not lip sync.",
       "index": true,
       "canonical": "/",
       "navLabel": "Lip Sync",
@@ -278,7 +278,7 @@
     "firstScreenBrief": "",
     "brandVoice": {
       "headline": "Keep the take, fit the line",
-      "lede": "Fit your recorded dialogue to the footage you already have and compare the edit in your browser."
+      "lede": "If an edited preview is available, compare it with the original footage in your browser."
     },
     "signatureObject": "",
     "subjectInventory": []

@@ -1,8 +1,8 @@
 {
   "title": "AI Lip Sync — Free Dialogue Sync for Video",
-  "description": "Replace a spoken line in an existing video with your own recording. Compare an audio-only swap with the mouth-adjusted preview, then export in your browser.",
+  "description": "AI lip sync is currently unavailable. Learn how to check whether a new recording matches the speaker’s mouth movements and why swapping audio alone is not lip sync.",
   "h1": "AI Lip Sync for Video Dialogue",
-  "heroText": "Choose an MP4 video and a new voice recording (WAV or MP3). [Your files stay in your browser](/privacy/). Automatic lip sync is currently unavailable. Replacing the audio alone won’t change how the speaker’s lips move.",
+  "heroText": "Choose an MP4 video and a new voice recording (WAV or MP3). [Your files stay in your browser](/privacy/). Replacing the audio alone won’t change how the speaker’s lips move.",
   "ctas": [
     {
       "label": "Sync a video",
@@ -13,8 +13,8 @@
   "sections": [
     {
       "id": "before-after",
-      "title": "Check the same frame three ways",
-      "body": "Find a word that closes the lips, such as ‘before.’ Move the shared playhead to that spot and switch between the three views without losing your place.",
+      "title": "Check the timing of a closed lip sound",
+      "body": "Find a word that closes the lips, such as ‘before.’ If the edit produces all three previews, use the shared playhead to compare that frame in each view.",
       "items": [
         {
           "title": "Original",
@@ -22,11 +22,11 @@
         },
         {
           "title": "Audio swap only",
-          "body": "Listen to the pickup over the untouched picture. If the new consonant lands while the lips are open, moving the recording alone might not be enough."
+          "body": "If an audio-only preview is available, listen to the pickup over the untouched picture. If the new consonant lands while the lips are open, moving the recording alone might not be enough."
         },
         {
           "title": "Adjusted picture",
-          "body": "Look on either side of the edit for an opening that holds too long or a jawline that jumps. If you revise the guides, run the edit again before downloading."
+          "body": "If you have a mouth-adjusted preview, look on either side of the edit for an opening that holds too long or a jawline that jumps. If you revise the guides, run the edit again to check the change."
         }
       ]
     },
@@ -45,11 +45,11 @@
         },
         {
           "title": "Compare playback",
-          "body": "Run the edit. Play or pause each view from the same place and scrub back through the consonant. If the start fits but the end drifts, try a pickup closer to the original pace rather than delaying the whole recording."
+          "body": "If the edit produces comparison views, play or pause each one from the same place and scrub back through the consonant. If the start fits but the end drifts, try a pickup closer to the original pace rather than delaying the whole recording."
         },
         {
           "title": "Check the saved file",
-          "body": "Download your result and open it in your player or editor. MP4 is preferred when the browser can encode it; if only WebM is available, select WebM before running the edit."
+          "body": "If export succeeds, download the file and open it in your player or editor. MP4 is preferred when the browser can encode it; if only WebM is available, select WebM before running the edit."
         }
       ]
     },
@@ -60,7 +60,7 @@
       "items": [
         {
           "title": "Free clip limits",
-          "body": "Free edits support clips up to 10 seconds and output up to 720p, with up to 5 successful exports per device each month. [Pricing](/pricing/) separates the available Free plan from paid plans that are not open for purchase."
+          "body": "When export is available, free edits support clips up to 10 seconds and output up to 720p, with up to 5 successful exports per device each month. [Pricing](/pricing/) separates the available Free plan from paid plans that are not open for purchase."
         },
         {
           "title": "File size",
