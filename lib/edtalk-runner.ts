@@ -60,8 +60,9 @@ export async function createEDTalk({ release, speech, window: range, signal, gpu
     const weights = await fetchAsset(release.model, release.landmarks.bytes);
     progress('model');
     const start = (provider: 'webgpu' | 'wasm') => ort.InferenceSession.create(weights.bytes, { executionProviders: provider === 'webgpu' ? ['webgpu', 'wasm'] : ['wasm'] });
+    let gpuActive = false;
     if (gpu) {
-      try { model = await start('webgpu'); }
+      try { model = await start('webgpu'); gpuActive = true; }
       catch { signal.throwIfAborted(); }
     }
     if (!model) {
@@ -70,7 +71,7 @@ export async function createEDTalk({ release, speech, window: range, signal, gpu
     }
     signal.throwIfAborted();
     verifyModel(model);
-    const session = model;
+    let session = model;
     const tracker = detector;
     const frames = faceFrames();
     progress('speech');
@@ -79,7 +80,22 @@ export async function createEDTalk({ release, speech, window: range, signal, gpu
       const feeds = { source: new ort.Tensor('float32', source, sourceShape), target: new ort.Tensor('float32', target, targetShape), weight: new ort.Tensor('float32', new Float32Array([.5]), [1]) };
       let outputs: Awaited<ReturnType<typeof session.run>> | undefined;
       try {
-        outputs = await session.run(feeds);
+        try {
+          outputs = await session.run(feeds);
+        } catch (error) {
+          // Some devices create a GPU session but fail on the first dispatch.
+          signal.throwIfAborted();
+          if (!gpuActive) throw error;
+          gpuActive = false;
+          model = undefined;
+          await session.release().catch(() => undefined);
+          signal.throwIfAborted();
+          model = await start('wasm');
+          verifyModel(model);
+          session = model;
+          signal.throwIfAborted();
+          outputs = await session.run(feeds);
+        }
         signal.throwIfAborted();
         const face = outputs[session.outputNames[0]];
         if (!(face.data instanceof Float32Array) || !sameShape(face.dims, targetShape)) throw new EDTalkError('model');

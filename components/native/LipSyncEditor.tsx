@@ -297,12 +297,13 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
 
   function files(slot: Input) {
     const source = slot === 'video' ? video : speech;
+    const seconds = slot === 'video' ? video?.duration : speech?.buffer.duration;
     const name = slot === 'video' ? video?.file.name : speech?.name;
     return <div className="lip-input" onDragOver={event => { event.preventDefault(); if (!working) setOver(slot); }} onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setOver(undefined); }} onDrop={event => { event.preventDefault(); setOver(undefined); void pick(slot, event.dataTransfer.files[0]); }}>
       <Dropzone over={over === slot} choose={slot === 'video' ? source ? t.replaceVideo : t.chooseVideo : source ? t.replaceSpeech : t.chooseSpeech} file={<input id={slot} ref={node => { if (node) inputs.current[slot] = node; }} type="file" accept={slot === 'video' ? '.mp4,video/mp4' : '.wav,.mp3,audio/wav,audio/mpeg'} disabled={working} aria-describedby={errors[slot] ? `lip-${slot}-error` : undefined} data-tool-input={slot} data-primary-upload={slot === 'video' ? '' : undefined} onChange={event => { void pick(slot, event.currentTarget.files?.[0]); event.currentTarget.value = ''; }} />}>
         <svg className="lip-upload-icon" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 22V6m-6 6 6-6 6 6M6 21v5h20v-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
         <p className="lip-input-title">{t[slot]}</p>
-        <p className="lip-filename" role="status">{busy[slot] ? t.reading : name || (slot === 'video' ? t.videoFormats : t.speechFormats)}</p>
+        <p className="lip-filename" role="status">{busy[slot] ? t.reading : name && seconds ? `${name} · ${seconds.toFixed(2)} s` : name || (slot === 'video' ? t.videoFormats : t.speechFormats)}</p>
       </Dropzone>
       {errors[slot] && <p className="lip-error" id={`lip-${slot}-error`} role="alert">{errors[slot]}</p>}
       {retryFiles[slot] && <button type="button" className="ss-secondary" disabled={working} onClick={() => { void pick(slot, retryFiles[slot]); }}>{slot === 'video' ? t.retryVideoRead : t.retrySpeechRead}</button>}

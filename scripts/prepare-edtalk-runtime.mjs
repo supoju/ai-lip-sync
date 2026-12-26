@@ -26,7 +26,12 @@ const ts = await import('typescript');
 const js = ts.default.transpile(source, { module: ts.default.ModuleKind.ESNext, target: ts.default.ScriptTarget.ES2022 });
 const { approvedRelease } = await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
 await rm(base, { recursive: true, force: true });
-const release = approvedRelease();
+// Read Next's resolved config so dotenv and checked-in releases match the client.
+const { default: loadConfig } = await import('next/dist/server/config.js');
+const config = await loadConfig.default('phase-production-build', process.cwd());
+const raw = config.env.NEXT_PUBLIC_EDTALK_RELEASE;
+const release = approvedRelease(raw);
+if (raw && !release) throw new Error('Invalid or unapproved EDTalk release. Refusing to publish a partial installation.');
 for (const [input, output, sha256] of assets) {
   const bytes = await readFile(`node_modules/${input}`);
   if (bytes.length > 25 * 1024 * 1024 || createHash('sha256').update(bytes).digest('hex') !== sha256) throw new Error(`Unexpected EDTalk runtime artifact: ${input}`);

@@ -45,3 +45,26 @@ The owner's US Semrush notes cite 247 terms with missing KD and roughly 4,610 co
 - Real model generation is **not verified**. Needed: explicit release approval and integrity metadata for the exact model and required dependencies, plus a consented talking-head clip and deliberately different replacement speech. Actual execution provider, measured time, same-time articulation versus audio-only, playable model MP4 and no-upload behavior during real inference remain unmeasured. No charging or domain changes.
 
 - Confirmed on the built homepage in Chromium (390px) that the missing-approval explanation is visible, with no initial model request. Direct probes for the same-origin ORT module, ORT WASM and vision WASM returned 404 on the unconfigured build, as intended by the release gate.
+
+### Follow-up from d819540 — Google first
+
+Confirmed ordering against the original `.shipsite/plan/brief.md` and `prd.md`, not the list of long-tail requests. Direct Google Search page reads, US locale requested (not a verified US exit), English, personalization off:
+
+1. https://www.google.com/search?hl=en&gl=us&pws=0&q=ai+lip+sync+video+generator+free — HTTP 429
+2. https://www.google.com/search?hl=en&gl=us&pws=0&q=free+lip+sync+ai — HTTP 429
+3. https://www.google.com/search?hl=en&gl=us&pws=0&q=video+lip+sync+ai — HTTP 429
+
+No organic order, ad blocks, result features or overlap measured. Keep one homepage. Need dated US Google captures or an authorized SERP feed to complete this check; standalone competitor reads are not search results.
+
+### Release identity and scope
+
+[FaceFusion tree](https://huggingface.co/api/models/facefusion/models-3.3.0/tree/main) identifies `edtalk_256.onnx` as 270681365 bytes, LFS SHA-256 `c4dd933458814f280b9b4b94a6d6bd73a103ce8db9a531542831327c0a14d43e`. Pinned that identity in the shared validator; metadata verification only, not a download or a redistribution grant. GitHub release API returned 403. [Upstream issue 54](https://github.com/tanshuai0219/EDTalk/issues/54) raises LIA/EAT noncommercial concerns; a discussion and a code license do not clear the converted weights for public distribution. No approval inferred from free access.
+
+### Deployment handover — not a model acceptance pass
+
+- Existing: guided editor (not evidence for B3). Dev deployment `https://ai-lip-sync-dev.syaoyong.workers.dev/`, Worker version `7d3389b8-ec8b-42af-b997-b4bafd137474`; remote status probe timed out. No production change asserted.
+- Awaiting release: no new pages. Local export `/` HTTP 200 at 390 and 1440 px, scroll widths exactly 390 and 1440; zero initial model/runtime requests. Both still report automatic sync unavailable.
+- In development: stage-specific `lib/edtalk-releases.json` shared by Next and postbuild, invalid manifest rejected, six runtime files checksum checked, GPU run-error retry on WASM. Not runtime-validated with weights.
+- Gaps against the offers above: same-page video and speech selection, but no demonstrated automatic clip or download at either competitor duration. No photo/avatar flow (LipSync.Video), anonymous automatic watermark-free output unverified (FreeLipSync), no Studio/API parity (Sync). No paid inference or sales enabled by this change.
+- Blocked: need explicit converted-weight and landmark distribution rights, approved versioned custom-domain assets with CORS and verified digests, and consented moving-face footage with two speech recordings. Both release entries stay null. No measured inference, cache hits, lip differences, preservation, speed or MP4 playback results.
+- Release sequence: clear rights, stage only preview, test cold/warm WebGPU and forced WASM on ordinary hardware; compare aligned mouth crops against each other and source, check motion and background outside mask; decode both downloads and log codec, bytes, duration, speech timing and elapsed time. Only then consider production. No publication date or duplicate intent pages.

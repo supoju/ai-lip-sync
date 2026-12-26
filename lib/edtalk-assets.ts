@@ -2,13 +2,15 @@
 export type Asset = { url: string; bytes: number; sha256: string };
 export type EDTalkRelease = { version: string; model: Asset; landmarks: Asset };
 export const EDTALK_BYTES = 270_681_365;
+// FaceFusion models-3.3.0 LFS object ID (see repair notes). Identity is not authorization.
+export const EDTALK_SHA256 = 'c4dd933458814f280b9b4b94a6d6bd73a103ce8db9a531542831327c0a14d43e';
 const namespace = 'ai-lip-sync/edtalk/';
 
 export function approvedRelease(raw = process.env.NEXT_PUBLIC_EDTALK_RELEASE): EDTalkRelease | undefined {
   if (!raw) return;
   try {
     const config = JSON.parse(raw);
-    if (config.releaseApproved !== true || typeof config.version !== 'string' || !/^[a-z0-9][a-z0-9.-]{0,63}$/i.test(config.version)) return;
+    if (config.model?.sha256 !== EDTALK_SHA256 || config.releaseApproved !== true || typeof config.version !== 'string' || !/^[a-z0-9][a-z0-9.-]{0,63}$/i.test(config.version)) return;
     const asset = (value: Asset, filename: string, expectedBytes?: number): Asset => {
       const url = new URL(value.url);
       if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || !url.pathname.endsWith(`/${config.version}/${filename}`) || !Number.isSafeInteger(value.bytes) || value.bytes <= 0 || value.bytes > EDTALK_BYTES || (expectedBytes !== undefined && value.bytes !== expectedBytes) || typeof value.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(value.sha256)) throw new Error('Invalid asset manifest');
