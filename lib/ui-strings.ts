@@ -102,6 +102,7 @@ const primary = {
   speechTrack: 'Speech waveform',
   scrollToResult: 'Preview result',
   automaticGenerate: 'Generate',
+  automaticDownload: "Generate runs EDTalk on your device. The first run downloads about 275 MB of models from Hugging Face and Google, plus the browser runtime. Your media stays here.",
   automaticNotStarted: 'Generation did not start because the EDTalk model is unavailable.',
   automaticMissing: 'The EDTalk model is unavailable.',
   automaticUnavailable: 'Automatic lip sync is unavailable: this deployment does not have approved EDTalk model assets configured.',

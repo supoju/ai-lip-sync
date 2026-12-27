@@ -5,10 +5,10 @@ import { Dropzone, Field, Fields, PrimaryAction, ToolFrame } from '@/components/
 import { type UiStrings, formatMessage } from '@/lib/ui-strings';
 import { createEditSession, regionFromCorners, setOpeningGuide } from '@/lib/lip-sync-session';
 import type { ExportKind, Source, Speech, Timeline, Window as ClipWindow } from '@/lib/lip-sync-media';
-import { approvedRelease } from '@/lib/edtalk-assets';
+import { approvedRelease, publisherRelease } from '@/lib/edtalk-assets';
 import type { MouthRegion } from '@/lib/lip-sync-geometry';
 
-const automaticRelease = approvedRelease();
+const automaticRelease = process.env.NEXT_PUBLIC_EDTALK_RELEASE ? approvedRelease() : publisherRelease;
 const load = () => import('@/lib/lip-sync-media');
 type Input = 'video' | 'speech';
 type Mode = 'original' | 'replacement' | 'edited';
@@ -387,6 +387,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
 
   return <div data-capability="lip-sync" data-operation="lip-sync" data-state={working ? 'working' : error ? 'error' : result ? 'result' : video && speech ? 'ready' : 'idle'} data-task-reason={error ? reason : undefined}>
     <ToolFrame id="lip-sync-editor" className="lip-editor" label={t.toolLabel} options={settings} optionsLabel={t.options}>
+      {automaticRelease === publisherRelease && <p>{t.automaticDownload}</p>}
       {!automaticRelease && (!video || !speech) && <p>{t.automaticUnavailable}</p>}
       <div className="lip-inputs">{files('video')}{files('speech')}</div>
       {speech && <svg className="lip-wave" width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none" role="img" aria-label={t.speechTrack}>{speech.peaks.map((peak, index, all) => <path key={index} d={`M${(index + .5) * 120 / all.length} ${12 - peak * 11}v${Math.max(1, peak * 22)}`} stroke="currentColor" strokeWidth={.6} />)}</svg>}
