@@ -33,6 +33,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
   const [progress, setProgress] = useState(0);
   const [stage, setStage] = useState(t.preparing);
   const [error, setError] = useState('');
+  const [approvalAttempt, setApprovalAttempt] = useState(0);
   const [reason, setReason] = useState('');
   const [notice, setNotice] = useState('');
   const [guideError, setGuideError] = useState('');
@@ -143,7 +144,12 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
     if (job.current) return;
     if (!video || !speech) { inputs.current[!video ? 'video' : 'speech']?.focus(); return; }
     if (isReading || checking) return;
-    if (automatic && !automaticRelease) { setReason('approval'); setError(t.automaticUnavailable); return; }
+    if (automatic && !automaticRelease) {
+      setReason('approval');
+      setError(t.automaticNotStarted);
+      setApprovalAttempt(count => count + 1);
+      return;
+    }
     if (formatFailure) { retryFormats(attempt => attempt + 1); return; }
     if (automatic && !support?.includes('mp4')) { setReason('mp4'); setError(t.automaticMp4Error); return; }
     const exportKind = automatic ? 'mp4' : kind;
@@ -381,20 +387,22 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
 
   return <div data-capability="lip-sync" data-operation="lip-sync" data-state={working ? 'working' : error ? 'error' : result ? 'result' : video && speech ? 'ready' : 'idle'} data-task-reason={error ? reason : undefined}>
     <ToolFrame id="lip-sync-editor" className="lip-editor" label={t.toolLabel} options={settings} optionsLabel={t.options}>
-      {(!automaticRelease || error === t.automaticUnavailable) && <p role={error === t.automaticUnavailable ? "alert" : undefined}>{t.automaticUnavailable}</p>}
+      {!automaticRelease && (!video || !speech) && <p>{t.automaticUnavailable}</p>}
       <div className="lip-inputs">{files('video')}{files('speech')}</div>
       {speech && <svg className="lip-wave" width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none" role="img" aria-label={t.speechTrack}>{speech.peaks.map((peak, index, all) => <path key={index} d={`M${(index + .5) * 120 / all.length} ${12 - peak * 11}v${Math.max(1, peak * 22)}`} stroke="currentColor" strokeWidth={.6} />)}</svg>}
       {formatFailure && <p className="lip-error" role="alert">{formatFailure === 'load' ? t.loadError : t.exportCheckError}</p>}
       {support && !support.length && <p className="lip-error" role="alert">{t.codecError}</p>}
       {support?.includes('webm') && !support.includes('mp4') && <div className="lip-format"><p>{t.webmHint}</p><Field label={t.exportFormat} htmlFor="lip-format"><select id="lip-format" value={kind ?? ''} disabled={working} onChange={event => setKind(event.currentTarget.value === 'webm' ? 'webm' : undefined)}><option value="">{t.selectFormat}</option><option value="webm">WebM</option></select></Field></div>}
+      {!automaticRelease && video && speech && error !== t.automaticNotStarted && <p>{t.automaticMissing}</p>}
       <PrimaryAction data-tool-action="run" aria-disabled={unavailable || working} aria-busy={working} onClick={() => start('edtalk')}>{action}</PrimaryAction>
+      {error === t.automaticNotStarted && <p key={approvalAttempt} ref={node => { node?.focus(); }} tabIndex={-1} className="lip-error" role="alert">{error}</p>}
       {video && speech && <details className="lip-options"><summary>{t.comparisonOptions}</summary>
         <button type="button" className="ss-secondary" disabled={unavailable || working || (!kind && !formatFailure)} onClick={() => start('audio')}>{t.replacement}</button>
         {region && guides.length > 0 && <button type="button" className="ss-secondary" disabled={unavailable || working || (!kind && !formatFailure)} onClick={() => start('manual')}>{t.manualPreview}</button>}
       </details>}
       {working ? <div className="lip-progress"><p role="status">{stage} {progress}%</p><progress max={100} value={progress} aria-label={stage} /><button type="button" className="ss-secondary" onClick={() => job.current?.abort()}>{t.cancel}</button></div> : <p className="lip-hint">{t.localHint}</p>}
       {notice && <p role="status">{notice}</p>}
-      {error && error !== t.automaticUnavailable && <p className="lip-error" role="alert">{error}</p>}
+      {error && error !== t.automaticNotStarted && <p className="lip-error" role="alert">{error}</p>}
       {result && <div ref={output} className="lip-result" data-tool-output="edited-video" data-state="result">
         <h2>{result.method === 'edtalk' ? t.automaticResult : result.method === 'manual' ? t.manualResult : t.replacement}</h2>
         <div className="lip-result-body">
