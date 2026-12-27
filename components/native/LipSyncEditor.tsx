@@ -395,7 +395,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
       {support && !support.length && <p className="lip-error" role="alert">{t.codecError}</p>}
       {support?.includes('webm') && !support.includes('mp4') && <div className="lip-format"><p>{t.webmHint}</p><Field label={t.exportFormat} htmlFor="lip-format"><select id="lip-format" value={kind ?? ''} disabled={working} onChange={event => setKind(event.currentTarget.value === 'webm' ? 'webm' : undefined)}><option value="">{t.selectFormat}</option><option value="webm">WebM</option></select></Field></div>}
       {!automaticRelease && video && speech && error !== t.automaticNotStarted && <p>{t.automaticMissing}</p>}
-      <PrimaryAction data-tool-action="run" aria-disabled={unavailable || working} aria-busy={working} onClick={() => start('edtalk')}>{action}</PrimaryAction>
+      <PrimaryAction data-tool-action="run" aria-disabled={isReading || checking || working} aria-busy={working} onClick={() => start('edtalk')}>{action}</PrimaryAction>
       {error === t.automaticNotStarted && <p key={approvalAttempt} ref={node => { node?.focus(); }} tabIndex={-1} className="lip-error" role="alert">{error}</p>}
       {video && speech && <details className="lip-options"><summary>{t.comparisonOptions}</summary>
         <button type="button" className="ss-secondary" disabled={unavailable || working || (!kind && !formatFailure)} onClick={() => start('audio')}>{t.replacement}</button>
