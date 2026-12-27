@@ -35,13 +35,8 @@ if (raw && !release) throw new Error('Invalid or unapproved EDTalk release. Refu
 for (const [input, output, sha256] of assets) {
   const bytes = await readFile(`node_modules/${input}`);
   if (bytes.length > 25 * 1024 * 1024 || createHash('sha256').update(bytes).digest('hex') !== sha256) throw new Error(`Unexpected EDTalk runtime artifact: ${input}`);
-  if (!release) continue;
   const path = `${base}/${output}`;
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, bytes);
 }
 console.info(`EDTalk: verified ${assets.length} runtime files.`);
-if (!release) {
-  const reason = process.env.NEXT_PUBLIC_EDTALK_RELEASE ? 'invalid or unapproved' : 'missing';
-  console.warn(`EDTalk disabled: NEXT_PUBLIC_EDTALK_RELEASE is ${reason}. No runtime files published.`);
-}

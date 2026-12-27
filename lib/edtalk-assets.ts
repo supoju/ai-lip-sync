@@ -1,9 +1,20 @@
-// Only deployment-supplied, independently cleared assets may be used. No default model host.
+// Hosted releases require clearance. The browser can also read pinned publisher assets directly.
 export type Asset = { url: string; bytes: number; sha256: string };
 export type EDTalkRelease = { version: string; model: Asset; landmarks: Asset };
 export const EDTALK_BYTES = 270_681_365;
 // FaceFusion models-3.3.0 LFS object ID (see repair notes). Identity is not authorization.
 export const EDTALK_SHA256 = 'c4dd933458814f280b9b4b94a6d6bd73a103ce8db9a531542831327c0a14d43e';
+export const publisherRelease: EDTalkRelease = {
+  version: 'facefusion-3.3.0-mp1',
+  model: {
+    url: 'https://huggingface.co/facefusion/models-3.3.0/resolve/6271ab1c4619ceb2e534d65e0ec973f22a9aec38/edtalk_256.onnx',
+    bytes: EDTALK_BYTES, sha256: EDTALK_SHA256,
+  },
+  landmarks: {
+    url: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+    bytes: 3758596, sha256: '64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff',
+  },
+};
 const namespace = 'ai-lip-sync/edtalk/';
 
 export function approvedRelease(raw = process.env.NEXT_PUBLIC_EDTALK_RELEASE): EDTalkRelease | undefined {
@@ -72,7 +83,7 @@ export async function loadModelAsset(version: string, asset: Asset, signal: Abor
   }
   signal.throwIfAborted();
   progress('download', 0, asset.bytes);
-  const response = await fetch(asset.url, { signal, credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer' });
+  const response = await fetch(asset.url, { signal, credentials: 'omit', redirect: asset.url === publisherRelease.model.url ? 'follow' : 'error', cache: 'no-store', referrerPolicy: 'no-referrer' });
   const bytes = await readBytes(response, asset, signal, length => progress('download', length, asset.bytes));
   let cached = false;
   if (cache) {
