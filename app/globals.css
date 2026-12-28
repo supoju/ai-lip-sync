@@ -122,4 +122,5 @@
 .lip-price-grid p { margin-block: 0 .75rem; }
 .lip-price-grid a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
 .lip-price-table { width: 100%; min-width: 38rem; border-collapse: collapse; text-align: start; }
+.lip-price-table thead th { white-space: nowrap; }
 .lip-price-table :is(th, td) { padding: .75rem; border-bottom: 1px solid currentColor; text-align: start; }

@@ -54,8 +54,9 @@ export async function handleReleaseApi(request, env) {
       env.DB.prepare(`INSERT INTO rate_limits (scope, subject, expires_at, count) VALUES ('events', ?, ?, 1) ON CONFLICT (scope, subject, expires_at) DO UPDATE SET count = count + 1 RETURNING count`).bind(bucket, expires),
     ]);
     if (count.results[0].count > 60) return json({error: 'rate_limited'}, 429);
-    const id = `evt_${crypto.randomUUID().replaceAll('-', '')}`;
-    await env.DB.prepare(`INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, '')`).bind(id, data.name, data.path, JSON.stringify(props), new Date(now).toISOString()).run();
+    const id = `evt_${crypto.randomUUID().replaceAll('-', '').slice(0, 16)}`;
+    const sid = typeof data.sid === 'string' && /^[0-9a-f]{16}$/.test(data.sid) ? data.sid : '';
+    await env.DB.prepare(`INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)`).bind(id, data.name, data.path, JSON.stringify(props), new Date(now).toISOString(), sid).run();
     return new Response(null, {status: 204});
   } catch {
     return json({error: 'events_unavailable'}, 503);

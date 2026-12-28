@@ -21,8 +21,8 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           return [<Section key="faq" id="faq" title={t.homeFaq}><Faq items={content.faq} /></Section>, closing];
         }
         return [<Section key={section.id} id={section.id} title={section.title} lead={section.body} className={`lip-reading lip-${section.id}`}>
-          {section.steps?.length ? <Points ordered items={section.steps} /> : null}
-          {section.items?.length ? <Points items={section.items} /> : null}
+          {section.steps?.length ? <Points ordered items={section.steps.map(item => ({ ...item, text: item.body }))} /> : null}
+          {section.items?.length ? <Points items={section.items.map(item => ({ ...item, text: item.body }))} /> : null}
         </Section>];
       })}
     </main>
