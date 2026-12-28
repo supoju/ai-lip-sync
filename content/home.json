@@ -127,7 +127,7 @@
     },
     {
       "question": "What if my new line runs longer than the original?",
-      "answer": "Shorten the wording or record another take. Check that the final word ends before the speaker turns away or the shot cuts."
+      "answer": "In a video editor, compare the first and last words of your translated line with when the speaker starts and stops talking. If both are late by the same amount, move the audio earlier by that amount and check the middle. If the start matches but the end runs late, check for long pauses, then shorten or rerecord only the phrase that runs over."
     },
     {
       "question": "Will exporting make my video sharper?",
