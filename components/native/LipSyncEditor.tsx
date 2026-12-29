@@ -8,7 +8,10 @@ import type { ExportKind, Source, Speech, Timeline, Window as ClipWindow } from 
 import { approvedRelease, publisherRelease } from '@/lib/edtalk-assets';
 import type { MouthRegion } from '@/lib/lip-sync-geometry';
 
-const automaticRelease = process.env.NEXT_PUBLIC_EDTALK_RELEASE ? approvedRelease() : publisherRelease;
+// Publisher pins identify bytes, not commercial clearance or acceptance evidence.
+const automaticRelease = process.env.NEXT_PUBLIC_BUILD_ENV === 'production'
+  ? undefined
+  : process.env.NEXT_PUBLIC_EDTALK_RELEASE ? approvedRelease() : publisherRelease;
 const load = () => import('@/lib/lip-sync-media');
 type Input = 'video' | 'speech';
 type Mode = 'original' | 'replacement' | 'edited';
@@ -196,6 +199,9 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
           },
         });
       }
+      if (automatic && typeof model?.transformFrame !== 'function') {
+        setReason('load'); setError(t.automaticLoadError); return;
+      }
       const hasMouthEdits = automatic || (method === 'manual' && Boolean(region && guides.length));
       if (method === 'manual' && !hasMouthEdits) { setReason('guide'); setError(t.manualGuideRequired); return; }
       const run = (edited: boolean, base: number, share: number) => engine.renderClip({
@@ -207,6 +213,12 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
         },
       });
       const edited = await run(hasMouthEdits, 0, hasMouthEdits ? .55 : 1);
+      // Release the session before allocating another encoder for comparison.
+      if (model) {
+        await model.close().catch(() => {});
+        model = undefined;
+      }
+      controller.signal.throwIfAborted();
       const replacement = hasMouthEdits ? await run(false, .55, .45) : edited;
       controller.signal.throwIfAborted();
       const editedUrl = URL.createObjectURL(edited.blob);

@@ -99,7 +99,9 @@ export async function createEDTalk({ release, speech, window: range, signal, gpu
         signal.throwIfAborted();
         const face = outputs[session.outputNames[0]];
         if (!(face.data instanceof Float32Array) || !sameShape(face.dims, targetShape)) throw new EDTalkError('model');
-        return face.data.slice();
+        const pixels = face.data.slice();
+        if (!pixels.every(Number.isFinite)) throw new EDTalkError('model');
+        return pixels;
       } catch (cause) { throw new EDTalkError('model', cause); }
       finally { for (const tensor of [...Object.values(feeds), ...Object.values(outputs ?? {})]) tensor.dispose(); }
     };

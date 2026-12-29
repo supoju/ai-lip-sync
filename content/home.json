@@ -26,7 +26,7 @@
         },
         {
           "title": "Adjusted picture",
-          "body": "If you have a mouth-adjusted preview, look on either side of the edit for an opening that holds too long or a jawline that jumps. If you revise the guides, run the edit again to check the change."
+          "body": "If you have a mouth-adjusted preview, look on either side of the edit for an opening that holds too long or a jawline that jumps. If you change the speech offset, generate again to check the change."
         }
       ]
     },
@@ -40,8 +40,8 @@
           "body": "Open More options to trim the video and the recording. Use the speech offset to place the first word where the speaker starts. The output covers the part of the selected ranges that overlaps."
         },
         {
-          "title": "Mark the mouth",
-          "body": "On the video preview, mark the mouth area. Use the guide playhead and opening control to set a guide where the lips close and another where they open. The editor blends between your marks; it does not infer mouth shapes from the recording."
+          "title": "Generate lip movement",
+          "body": "Choose Generate to run EDTalk locally when the model and MP4 encoding are available. It uses the recording and the face in each frame. You don’t need to mark the mouth. Manual guides and audio-only previews are separate comparisons, not substitutes for generation."
         },
         {
           "title": "Compare playback",
@@ -49,7 +49,7 @@
         },
         {
           "title": "Check the saved file",
-          "body": "If export succeeds, download the file and open it in your player or editor. MP4 is preferred when the browser can encode it; if only WebM is available, select WebM before running the edit."
+          "body": "If export succeeds, download the file and open it in your player or editor. EDTalk requires MP4 encoding. If your browser can only export WebM, you can use it for separate comparisons, not automatic generation."
         }
       ]
     },
@@ -68,7 +68,7 @@
         },
         {
           "title": "What this edit changes",
-          "body": "The guides adjust the marked area of the picture. The editor does not track a moving mouth across the shot or remove an obstruction."
+          "body": "EDTalk blends the generated lower face into each video frame. Keep one face visible throughout the clip. Manual comparison guides stay in the marked area and do not follow a moving mouth."
         },
         {
           "title": "What needs another tool",
@@ -83,7 +83,7 @@
       "items": [
         {
           "title": "Leave room at the ends",
-          "body": "Keep a little room before and after the line, then trim the recording in the editor. A clipped inhale or the tail of a missing syllable cannot be recovered from a mouth guide."
+          "body": "Keep a little room before and after the line, then trim the recording in the editor. A clipped inhale or the tail of a missing syllable cannot be recovered by changing the picture."
         },
         {
           "title": "Watch the gestures",
