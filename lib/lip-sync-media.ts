@@ -1,19 +1,22 @@
+import { envelope, matchOffset } from './lip-sync-alignment';
 import { ALL_FORMATS, AudioSample, AudioSampleSource, BlobSource, BufferTarget, CanvasSink, CanvasSource, Input, Mp4OutputFormat, Output, WebMOutputFormat, canEncodeAudio, canEncodeVideo } from 'mediabunny';
 import { openingAt, warpMouth, type MouthRegion, type MouthGuide } from './lip-sync-geometry';
 
 export type ExportKind = 'mp4' | 'webm';
 export type Timeline = { start: number; end: number; speechStart: number; speechEnd: number; offset: number };
 export type Window = { start: number; duration: number; speechAt: number };
-export type Source = { file: File; width: number; height: number; duration: number; poster: string };
-export type Speech = { buffer: AudioBuffer; peaks: number[] };
+export type Source = { file: File; width: number; height: number; duration: number; reference?: Float32Array; poster: string };
+export type Speech = { buffer: AudioBuffer; energy: Float32Array; peaks: number[] };
 export type RenderedClip = { blob: Blob; duration: number; width: number; height: number; kind: ExportKind };
 export type RenderStage = 'frames' | 'audio' | 'finalize';
 
-export function overlap(t: Timeline): Window | null {
+export function overlap(t: Timeline, matched = false): Window | null {
   if (!Object.values(t).every(Number.isFinite) || t.start < 0 || t.speechStart < 0 || t.end <= t.start || t.speechEnd <= t.speechStart) return null;
   // The trimmed speech starts at offset on the source video's clock.
   const start = Math.max(t.start, t.offset);
   const end = Math.min(t.end, t.offset + t.speechEnd - t.speechStart);
+  // Keep the original picture clock across missing leading/trailing audio.
+  if (matched && end > start) return { start: t.start, duration: t.end - t.start, speechAt: t.speechStart + t.start - t.offset };
   return end > start ? { start, duration: end - start, speechAt: t.speechStart + start - t.offset } : null;
 }
 
@@ -34,7 +37,16 @@ export async function inspectVideo(file: File): Promise<Source> {
     canvas.width = initial.canvas.width;
     canvas.height = initial.canvas.height;
     canvas.getContext('2d')!.drawImage(initial.canvas, 0, 0);
-    return { file, width, height, duration, poster: canvas.toDataURL('image/jpeg', 0.82) };
+    // Video-only files and unsupported audio codecs still allow manual editing.
+    let reference: Float32Array | undefined;
+    try {
+      const audio = await input.getPrimaryAudioTrack();
+      if (audio) {
+        const decoded = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await file.arrayBuffer());
+        reference = envelope(decoded);
+      }
+    } catch { /* No reliable reference. */ }
+    return { file, reference, width, height, duration, poster: canvas.toDataURL('image/jpeg', 0.82) };
   } finally { input.dispose(); }
 }
 
@@ -50,7 +62,11 @@ export async function inspectSpeech(file: File): Promise<Speech> {
     for (let i = start; i < end; i++) for (const channel of channels) peak = Math.max(peak, Math.abs(channel[i]));
     return peak;
   });
-  return { buffer, peaks };
+  return { buffer, peaks, energy: envelope(buffer) };
+}
+
+export function alignment(video: Source, speech: Speech) {
+  return video.reference ? matchOffset(video.reference, speech.energy) : null;
 }
 
 function dimensions(s: Source) {
@@ -111,7 +127,7 @@ export async function renderClip({ source, speech, window, guide, keyframes, kin
     const rate = audio.sampleRate;
     const channels = Math.min(audio.numberOfChannels, 2);
     const audioFirst = Math.round(speechAt * rate);
-    const audioFrames = Math.min(audio.length - audioFirst, Math.round(duration * rate));
+    const audioFrames = Math.round(duration * rate);
     if (audioFrames < 1) throw new Error('no-overlap');
     let audioCursor = 0;
     async function feedAudio(until: number) {
@@ -120,7 +136,11 @@ export async function renderClip({ source, speech, window, guide, keyframes, kin
         signal?.throwIfAborted();
         const n = Math.min(limit - audioCursor, 4096);
         const samples = new Float32Array(channels * n);
-        for (let ch = 0; ch < channels; ch++) samples.set(audio.getChannelData(ch).subarray(audioFirst + audioCursor, audioFirst + audioCursor + n), ch * n);
+        const from = audioFirst + audioCursor;
+        const lo = Math.max(0, from), hi = Math.min(audio.length, from + n);
+        if (hi > lo) for (let ch = 0; ch < channels; ch++) {
+          samples.set(audio.getChannelData(ch).subarray(lo, hi), ch * n + lo - from);
+        }
         const sample = new AudioSample({ data: samples, format: 'f32-planar', sampleRate: rate, numberOfChannels: channels, timestamp: audioCursor / rate });
         try { await voice.add(sample); } finally { sample.close(); }
         audioCursor += n;

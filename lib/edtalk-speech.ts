@@ -16,7 +16,7 @@ export async function speechFeatures(buffer: AudioBuffer, start: number, duratio
   const end = Math.min(buffer.length, Math.round((start + duration) * buffer.sampleRate));
   const first = Math.max(0, Math.round(start * buffer.sampleRate));
   if (end <= first) throw new Error('empty-speech');
-  const context = new OfflineAudioContext(1, Math.ceil((end - first) * rate / buffer.sampleRate), rate);
+  const context = new OfflineAudioContext(1, Math.ceil(duration * rate), rate);
   const mono = context.createBuffer(1, end - first, buffer.sampleRate);
   const data = mono.getChannelData(0);
   for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
@@ -26,7 +26,7 @@ export async function speechFeatures(buffer: AudioBuffer, start: number, duratio
   const source = context.createBufferSource();
   source.buffer = mono;
   source.connect(context.destination);
-  source.start();
+  source.start(Math.max(0, -start));
   const pcm = (await context.startRendering()).getChannelData(0);
   signal.throwIfAborted();
   let peak = 0;

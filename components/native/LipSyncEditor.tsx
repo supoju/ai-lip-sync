@@ -70,6 +70,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
     return () => release(result);
   }, [result]);
   useEffect(() => () => { job.current?.abort(); void trimContext.current?.close().catch(() => {}); }, []);
+  const [match, setMatch] = useState<number | null>(null);
   const [formatFailure, setFormatFailure] = useState<'load' | 'check'>();
   const [formatAttempt, retryFormats] = useState(0);
   useEffect(() => {
@@ -84,6 +85,10 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
       try { engine = await load(); }
       catch { if (!cancelled) setFormatFailure('load'); return; }
       try {
+        if (cancelled) return;
+        const offset = engine.alignment(video, speech);
+        setMatch(offset);
+        if (offset !== null && !formatAttempt) setSession(old => ({ ...old, timeline: { ...old.timeline, offset } }));
         const formats = await engine.supportedFormats(video, speech);
         if (cancelled) return;
         setSupport(formats);
@@ -117,7 +122,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
         stopTrim();
         setVideo(next);
         setPlayhead(0);
-        setSession(old => ({ ...old, region: undefined, guides: [], timeline: { ...old.timeline, start: 0, end: next.duration } }));
+        setSession(old => ({ ...old, region: undefined, guides: [], timeline: { ...old.timeline, start: 0, end: next.duration, offset: 0 } }));
       } else {
         const next = await engine.inspectSpeech(file);
         if (!current()) return;
@@ -125,12 +130,14 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
         setSpeech({ ...next, name: file.name });
         setSession(old => ({ ...old, timeline: { ...old.timeline, speechStart: 0, speechEnd: next.buffer.duration, offset: 0 } }));
       }
+      retryFormats(0);
+      setMatch(null);
       setStale(true);
       setError('');
       setNotice('');
     } catch {
       if (current()) {
-        if (loadFailure) setRetryFiles(old => ({ ...old, [slot]: file }));
+        setRetryFiles(old => ({ ...old, [slot]: file }));
         setErrors(old => ({ ...old, [slot]: loadFailure ? t.loadError : slot === 'video' ? t.videoError : t.speechError }));
       }
     } finally {
@@ -180,7 +187,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
         return;
       }
       controller.signal.throwIfAborted();
-      const range = engine.overlap(timeline);
+      const range = engine.overlap(timeline, match === timeline.offset && timeline.speechStart === 0 && timeline.speechEnd === speech.buffer.duration);
       if (!range) { setReason('overlap'); setError(t.noOverlap); return; }
       if (automatic && automaticRelease) {
         if (!isSecureContext || typeof WebAssembly !== 'object' || !globalThis.crypto?.subtle) {
@@ -318,7 +325,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
     const seconds = slot === 'video' ? video?.duration : speech?.buffer.duration;
     const name = slot === 'video' ? video?.file.name : speech?.name;
     return <div className="lip-input" onDragOver={event => { event.preventDefault(); if (!working) setOver(slot); }} onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setOver(undefined); }} onDrop={event => { event.preventDefault(); setOver(undefined); void pick(slot, event.dataTransfer.files[0]); }}>
-      <Dropzone over={over === slot} choose={slot === 'video' ? source ? t.replaceVideo : t.chooseVideo : source ? t.replaceSpeech : t.chooseSpeech} file={<input id={slot} ref={node => { if (node) inputs.current[slot] = node; }} type="file" accept={slot === 'video' ? '.mp4,video/mp4' : '.wav,.mp3,audio/wav,audio/mpeg'} disabled={working} aria-describedby={errors[slot] ? `lip-${slot}-error` : undefined} data-tool-input={slot} data-primary-upload={slot === 'video' ? '' : undefined} onChange={event => { void pick(slot, event.currentTarget.files?.[0]); event.currentTarget.value = ''; }} />}>
+      <Dropzone over={over === slot} choose={slot === 'video' ? source ? t.replaceVideo : t.chooseVideo : source ? t.replaceSpeech : t.chooseSpeech} file={<input id={slot} ref={node => { if (node) inputs.current[slot] = node; }} type="file" accept={slot === 'video' ? '.mp4,video/mp4' : '.wav,.m4a,.mp3,audio/wav,audio/mp4,audio/x-m4a,audio/mpeg'} disabled={working} aria-describedby={errors[slot] ? `lip-${slot}-error` : undefined} data-tool-input={slot} data-primary-upload={slot === 'video' ? '' : undefined} onChange={event => { void pick(slot, event.currentTarget.files?.[0]); event.currentTarget.value = ''; }} />}>
         <svg className="lip-upload-icon" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 22V6m-6 6 6-6 6 6M6 21v5h20v-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
         <p className="lip-input-title">{t[slot]}</p>
         <p className="lip-filename" role="status">{busy[slot] ? t.reading : name && seconds ? `${name} · ${seconds.toFixed(2)} s` : name || (slot === 'video' ? t.videoFormats : t.speechFormats)}</p>
@@ -399,6 +406,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
 
   return <div data-capability="lip-sync" data-operation="lip-sync" data-state={working ? 'working' : error ? 'error' : result ? 'result' : video && speech ? 'ready' : 'idle'} data-task-reason={error ? reason : undefined}>
     <ToolFrame id="lip-sync-editor" className="lip-editor" label={t.toolLabel} options={settings} optionsLabel={t.options}>
+      {video && speech && !checking && !formatFailure && <p role="status">{match === null ? 'No confident audio match. Check the speech offset manually.' : match === timeline.offset ? `Matched original audio · offset ${Math.round(match * 1000)} ms` : 'Using your manual speech offset.'}</p>}
       {automaticRelease === publisherRelease && <p>{t.automaticDownload}</p>}
       {!automaticRelease && (!video || !speech) && <p>{t.automaticUnavailable}</p>}
       <div className="lip-inputs">{files('video')}{files('speech')}</div>
