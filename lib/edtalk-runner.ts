@@ -1,6 +1,6 @@
 import type { InferenceSession as Session } from 'onnxruntime-web';
 import type { FaceLandmarker as Detector } from '@mediapipe/tasks-vision';
-import { loadModelAsset, type EDTalkRelease } from './edtalk-assets';
+import { AssetIntegrityError, configuredRelease, loadModelAsset, type EDTalkRelease } from './edtalk-assets';
 import { faceFrames, faceSize } from './edtalk-frame';
 import { speechFeatures } from './edtalk-speech';
 import type { Speech, Window as ClipWindow } from './lip-sync-media';
@@ -12,7 +12,7 @@ const sameShape = (actual: readonly (number | string)[], expected: number[], all
 
 export type EDTalkStage = 'download' | 'cache' | 'store' | 'runtime' | 'model' | 'speech';
 export class EDTalkError extends Error {
-  constructor(public stage: 'assets' | 'runtime' | 'model' | 'face', cause?: unknown) {
+  constructor(public stage: 'approval' | 'assets' | 'integrity' | 'runtime' | 'compatibility' | 'model' | 'face', cause?: unknown) {
     super(`EDTalk ${stage}`, { cause });
   }
 }
@@ -27,6 +27,11 @@ export async function createEDTalk({ release, speech, window: range, signal, gpu
   release: EDTalkRelease; speech: Speech; window: ClipWindow; signal: AbortSignal; gpu: boolean;
   progress: (stage: EDTalkStage, bytes?: number, total?: number) => void;
 }) {
+  signal.throwIfAborted();
+  const approved = configuredRelease(release);
+  if (!approved) throw new EDTalkError('approval');
+  release = approved;
+  if (!globalThis.isSecureContext || typeof WebAssembly !== 'object' || !globalThis.crypto?.subtle || typeof OfflineAudioContext !== 'function' || typeof DOMMatrix !== 'function') throw new EDTalkError('compatibility');
   let model: Session | undefined;
   let detector: Detector | undefined;
   const close = async () => {
@@ -49,15 +54,21 @@ export async function createEDTalk({ release, speech, window: range, signal, gpu
     catch (cause) { throw new EDTalkError('runtime', cause); }
     signal.throwIfAborted();
     const total = release.model.bytes + release.landmarks.bytes;
-    const fetchAsset = (asset: EDTalkRelease['model'], prior: number) => loadModelAsset(release.version, asset, signal, (stage, bytes) => progress(stage, prior + bytes, total)).catch(cause => { throw new EDTalkError('assets', cause); });
+    const fetchAsset = (asset: EDTalkRelease['model'], prior: number) => loadModelAsset(release.version, asset, signal, (stage, bytes) => progress(stage, prior + bytes, total)).catch(cause => {
+      signal.throwIfAborted();
+      throw new EDTalkError(cause instanceof AssetIntegrityError ? 'integrity' : 'assets', cause);
+    });
     const landmarks = await fetchAsset(release.landmarks, 0);
+    const weights = await fetchAsset(release.model, release.landmarks.bytes);
+    signal.throwIfAborted();
+    // Neither detector nor EDTalk receives any bytes until both pins have passed.
     progress('runtime');
     try {
       const files = await vision.FilesetResolver.forVisionTasks(`${runtimeBase}/vision`);
       signal.throwIfAborted();
       detector = await vision.FaceLandmarker.createFromOptions(files, { baseOptions: { modelAssetBuffer: landmarks.bytes, delegate: 'CPU' }, runningMode: 'VIDEO', numFaces: 2 });
     } catch (cause) { throw new EDTalkError('runtime', cause); }
-    const weights = await fetchAsset(release.model, release.landmarks.bytes);
+    signal.throwIfAborted();
     progress('model');
     const start = (provider: 'webgpu' | 'wasm') => ort.InferenceSession.create(weights.bytes, { executionProviders: provider === 'webgpu' ? ['webgpu', 'wasm'] : ['wasm'] });
     let gpuActive = false;
@@ -66,8 +77,9 @@ export async function createEDTalk({ release, speech, window: range, signal, gpu
       catch { signal.throwIfAborted(); }
     }
     if (!model) {
+      signal.throwIfAborted();
       try { model = await start('wasm'); }
-      catch (cause) { throw new EDTalkError('model', cause); }
+      catch (cause) { throw new EDTalkError('compatibility', cause); }
     }
     signal.throwIfAborted();
     verifyModel(model);
@@ -75,7 +87,14 @@ export async function createEDTalk({ release, speech, window: range, signal, gpu
     const tracker = detector;
     const frames = faceFrames();
     progress('speech');
-    const melAt = await speechFeatures(speech.buffer, range.speechAt, range.duration, signal);
+    const melAt = await speechFeatures(speech.buffer, range.speechAt, range.duration, signal).catch(cause => {
+      signal.throwIfAborted();
+      throw new EDTalkError('model', cause);
+    });
+    let completedFrames = 0;
+    let lastTime = -1;
+    let gpuSessionFrames = 0;
+    let wasmSessionFrames = 0;
     const infer = async (source: Float32Array, target: Float32Array) => {
       const feeds = { source: new ort.Tensor('float32', source, sourceShape), target: new ort.Tensor('float32', target, targetShape), weight: new ort.Tensor('float32', new Float32Array([.5]), [1]) };
       let outputs: Awaited<ReturnType<typeof session.run>> | undefined;
@@ -98,7 +117,7 @@ export async function createEDTalk({ release, speech, window: range, signal, gpu
         }
         signal.throwIfAborted();
         const face = outputs[session.outputNames[0]];
-        if (!(face.data instanceof Float32Array) || !sameShape(face.dims, targetShape)) throw new EDTalkError('model');
+        if (!face || !(face.data instanceof Float32Array) || face.data.length !== 3 * faceSize * faceSize || !sameShape(face.dims, targetShape)) throw new EDTalkError('model');
         const pixels = face.data.slice();
         if (!pixels.every(Number.isFinite)) throw new EDTalkError('model');
         return pixels;
@@ -107,12 +126,29 @@ export async function createEDTalk({ release, speech, window: range, signal, gpu
     };
     return {
       close,
+      // Counts describe the requested session paths, not per-operator GPU placement.
+      frameStats: () => ({ completedFrames, gpuSessionFrames, wasmSessionFrames }),
       transformFrame: async (frame: CanvasRenderingContext2D, elapsed: number) => {
         signal.throwIfAborted();
-        const found = tracker.detectForVideo(frame.canvas, elapsed * 1000).faceLandmarks;
-        if (found.length !== 1) throw new EDTalkError('face');
-        const { rgb, mapping } = frames.align(frame, found[0]);
-        frames.blend(frame, await infer(melAt(elapsed), rgb), mapping);
+        if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed >= range.duration || elapsed <= lastTime) throw new EDTalkError('model');
+        let aligned: ReturnType<typeof frames.align>;
+        try {
+          const found = tracker.detectForVideo(frame.canvas, elapsed * 1000).faceLandmarks;
+          if (found.length !== 1) throw new EDTalkError('face');
+          aligned = frames.align(frame, found[0]);
+        } catch (cause) { throw new EDTalkError('face', cause); }
+        try {
+          const output = await infer(melAt(elapsed), aligned.rgb);
+          signal.throwIfAborted();
+          frames.blend(frame, output, aligned.mapping);
+        } catch (cause) {
+          signal.throwIfAborted();
+          throw new EDTalkError('model', cause);
+        }
+        lastTime = elapsed;
+        completedFrames++;
+        if (gpuActive) gpuSessionFrames++;
+        else wasmSessionFrames++;
       },
     };
   } catch (cause) {
