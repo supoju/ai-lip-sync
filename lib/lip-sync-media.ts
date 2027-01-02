@@ -1,11 +1,11 @@
-import { envelope, matchOffset } from './lip-sync-alignment';
+import { alignmentReport, envelope } from './lip-sync-alignment';
 import { ALL_FORMATS, AudioSample, AudioSampleSource, BlobSource, BufferTarget, CanvasSink, CanvasSource, Input, Mp4OutputFormat, Output, WebMOutputFormat, canEncodeAudio, canEncodeVideo } from 'mediabunny';
 import { openingAt, warpMouth, type MouthRegion, type MouthGuide } from './lip-sync-geometry';
 
 export type ExportKind = 'mp4' | 'webm';
 export type Timeline = { start: number; end: number; speechStart: number; speechEnd: number; offset: number };
 export type Window = { start: number; duration: number; speechAt: number };
-export type Source = { file: File; width: number; height: number; duration: number; reference?: Float32Array; poster: string };
+export type Source = { file: File; width: number; height: number; duration: number; reference?: Float32Array; referenceStart?: number; poster: string };
 export type Speech = { buffer: AudioBuffer; energy: Float32Array; peaks: number[] };
 export type RenderedClip = { blob: Blob; duration: number; width: number; height: number; kind: ExportKind };
 export type RenderStage = 'frames' | 'audio' | 'finalize';
@@ -39,14 +39,20 @@ export async function inspectVideo(file: File): Promise<Source> {
     canvas.getContext('2d')!.drawImage(initial.canvas, 0, 0);
     // Video-only files and unsupported audio codecs still allow manual editing.
     let reference: Float32Array | undefined;
+    let referenceStart: number | undefined;
     try {
       const audio = await input.getPrimaryAudioTrack();
       if (audio) {
-        const decoded = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await file.arrayBuffer());
-        reference = envelope(decoded);
+        // The editor's video clock starts at the first picture, not container time zero.
+        const origin = (await audio.getFirstTimestamp()) - first;
+        if (Number.isFinite(origin)) {
+          const decoded = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await file.arrayBuffer());
+          reference = envelope(decoded);
+          referenceStart = origin;
+        }
       }
     } catch { /* No reliable reference. */ }
-    return { file, reference, width, height, duration, poster: canvas.toDataURL('image/jpeg', 0.82) };
+    return { file, reference, referenceStart, width, height, duration, poster: canvas.toDataURL('image/jpeg', 0.82) };
   } finally { input.dispose(); }
 }
 
@@ -65,8 +71,14 @@ export async function inspectSpeech(file: File): Promise<Speech> {
   return { buffer, peaks, energy: envelope(buffer) };
 }
 
+// Local acceptance can read the same decision and residual as the editor without
+// retaining media, publishing diagnostics or changing the numeric editor API.
+export function alignmentDetails(video: Source, speech: Speech) {
+  return alignmentReport(video.reference, speech.energy, video.referenceStart ?? 0);
+}
+
 export function alignment(video: Source, speech: Speech) {
-  return video.reference ? matchOffset(video.reference, speech.energy) : null;
+  return alignmentDetails(video, speech).offset;
 }
 
 function dimensions(s: Source) {
@@ -121,8 +133,11 @@ export async function renderClip({ source, speech, window, guide, keyframes, kin
     output.addVideoTrack(frames);
     output.addAudioTrack(voice);
     await output.start();
-    const count = Math.ceil(duration * fps);
-    function* clock() { for (let i = 0; i < count; i++) yield first + start + i / fps; }
+    // Avoid a zero-length extra frame when floating-point trim subtraction lands
+    // just above an exact frame boundary. Never advance time by repeated addition.
+    const count = Math.max(1, Math.ceil(duration * fps - 1e-9));
+    const frameTime = (index: number) => index / fps;
+    function* clock() { for (let i = 0; i < count; i++) yield first + start + frameTime(i); }
     const audio = speech.buffer;
     const rate = audio.sampleRate;
     const channels = Math.min(audio.numberOfChannels, 2);
@@ -151,8 +166,8 @@ export async function renderClip({ source, speech, window, guide, keyframes, kin
     for await (const frame of decoded.canvasesAtTimestamps(clock())) {
       signal?.throwIfAborted();
       if (!frame) throw new Error('missing-frame');
-      const t = i / fps;
-      const dt = Math.min(duration - t, 1 / fps);
+      const t = frameTime(i);
+      const dt = (i + 1 === count ? duration : frameTime(i + 1)) - t;
       ctx.drawImage(frame.canvas, 0, 0, width, height);
       if (transformFrame) await transformFrame(ctx, t);
       else if (guide) warpMouth(ctx, guide, openingAt(keyframes, start + t));

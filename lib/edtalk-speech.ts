@@ -12,11 +12,16 @@ const coeff = Float64Array.from({ length: size / 2 + 1 }, (_, k) => 2 * Math.cos
 
 export async function speechFeatures(buffer: AudioBuffer, start: number, duration: number, signal: AbortSignal) {
   signal.throwIfAborted();
-  // Web Audio applies band-limited resampling. Average channels before resampling.
-  const end = Math.min(buffer.length, Math.round((start + duration) * buffer.sampleRate));
-  const first = Math.max(0, Math.round(start * buffer.sampleRate));
+  if (!Number.isFinite(start) || !Number.isFinite(duration) || duration <= 0) throw new Error('empty-speech');
+  // Use the same source-sample origin and length as renderClip's audio encoder.
+  // A negative origin represents silence, not permission to advance the voice.
+  const origin = Math.round(start * buffer.sampleRate);
+  const length = Math.round(duration * buffer.sampleRate);
+  const first = Math.max(0, origin);
+  const end = Math.min(buffer.length, origin + length);
   if (end <= first) throw new Error('empty-speech');
-  const context = new OfflineAudioContext(1, Math.ceil(duration * rate), rate);
+  // Web Audio applies band-limited resampling. Average channels before resampling.
+  const context = new OfflineAudioContext(1, Math.max(1, Math.ceil(length * rate / buffer.sampleRate)), rate);
   const mono = context.createBuffer(1, end - first, buffer.sampleRate);
   const data = mono.getChannelData(0);
   for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
@@ -26,18 +31,20 @@ export async function speechFeatures(buffer: AudioBuffer, start: number, duratio
   const source = context.createBufferSource();
   source.buffer = mono;
   source.connect(context.destination);
-  source.start(Math.max(0, -start));
+  source.start((first - origin) / buffer.sampleRate);
   const pcm = (await context.startRendering()).getChannelData(0);
   signal.throwIfAborted();
   let peak = 0;
   for (const x of pcm) peak = Math.max(peak, Math.abs(x));
   if (peak > 0) for (let i = pcm.length - 1; i >= 0; i--) pcm[i] = (pcm[i] - 0.97 * (pcm[i - 1] ?? 0)) / peak;
 
-  // Compute columns on demand and retain only the overlapping lookback window.
+  // This cache belongs only to this recording and its corrected clip window.
   const columns = new Map<number, Float32Array>();
+  const silence = new Float32Array(bands).fill(-4);
   const input = new Float64Array(size);
   const magnitude = new Float64Array(size / 2 + 1);
   function column(index: number) {
+    if (index < 0 || index * hop >= pcm.length) return silence;
     const previous = columns.get(index);
     if (previous) return previous;
     const offset = index * hop - size / 2;
@@ -60,8 +67,14 @@ export async function speechFeatures(buffer: AudioBuffer, start: number, duratio
   }
   return (elapsed: number) => {
     signal.throwIfAborted();
-    const begin = Math.max(0, Math.floor(elapsed * rate / hop) - steps + 1);
-    for (const key of columns.keys()) if (key < begin) columns.delete(key);
+    if (!Number.isFinite(elapsed)) throw new Error('invalid-frame-time');
+    // elapsed is clip-relative: the corrected speech origin was applied once at
+    // resampling. Keep a trailing window even at frame zero; pad missing history
+    // instead of freezing the first 16 columns across the opening frames.
+    const sample = Math.min(pcm.length - 1, Math.max(0, Math.floor(elapsed * rate + 1e-7)));
+    const last = Math.floor(sample / hop);
+    const begin = last - steps + 1;
+    for (const key of columns.keys()) if (key < begin || key > last) columns.delete(key);
     const values = new Float32Array(bands * steps);
     for (let j = 0; j < steps; j++) {
       const col = column(begin + j);

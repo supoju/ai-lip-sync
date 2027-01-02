@@ -1,4 +1,5 @@
-// Hosted releases require clearance. The browser can also read pinned publisher assets directly.
+// next.config.ts verifies stage-specific clearance before exposing a release.
+// Publisher pins identify artifacts only; they are never a download fallback.
 export type Asset = { url: string; bytes: number; sha256: string };
 export type EDTalkRelease = { version: string; model: Asset; landmarks: Asset };
 export const EDTALK_BYTES = 270_681_365;
@@ -21,14 +22,27 @@ export function approvedRelease(raw = process.env.NEXT_PUBLIC_EDTALK_RELEASE): E
   if (!raw) return;
   try {
     const config = JSON.parse(raw);
-    if (config.model?.sha256 !== EDTALK_SHA256 || config.releaseApproved !== true || typeof config.version !== 'string' || !/^[a-z0-9][a-z0-9.-]{0,63}$/i.test(config.version)) return;
+    if (config.model?.sha256 !== EDTALK_SHA256 || config.landmarks?.sha256 !== publisherRelease.landmarks.sha256 || config.releaseApproved !== true || typeof config.version !== 'string' || !/^[a-z0-9][a-z0-9.-]{0,63}$/i.test(config.version)) return;
     const asset = (value: Asset, filename: string, expectedBytes?: number): Asset => {
       const url = new URL(value.url);
       if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || !url.pathname.endsWith(`/${config.version}/${filename}`) || !Number.isSafeInteger(value.bytes) || value.bytes <= 0 || value.bytes > EDTALK_BYTES || (expectedBytes !== undefined && value.bytes !== expectedBytes) || typeof value.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(value.sha256)) throw new Error('Invalid asset manifest');
       return { url: url.href, bytes: value.bytes, sha256: value.sha256 };
     };
-    return { version: config.version, model: asset(config.model, 'edtalk_256.onnx', EDTALK_BYTES), landmarks: asset(config.landmarks, 'face_landmarker.task') };
+    return { version: config.version, model: asset(config.model, 'edtalk_256.onnx', EDTALK_BYTES), landmarks: asset(config.landmarks, 'face_landmarker.task', publisherRelease.landmarks.bytes) };
   } catch { return undefined; }
+}
+
+export class AssetIntegrityError extends Error {}
+
+function sameAsset(a: Asset, b: Asset) {
+  return a.url === b.url && a.bytes === b.bytes && a.sha256 === b.sha256;
+}
+
+/** Only the sanitized build release can authorize a browser session. */
+export function configuredRelease(candidate: EDTalkRelease): EDTalkRelease | undefined {
+  const release = approvedRelease();
+  if (!release || candidate.version !== release.version || !sameAsset(candidate.model, release.model) || !sameAsset(candidate.landmarks, release.landmarks)) return;
+  return release;
 }
 
 export async function clearModelCache(): Promise<void> {
@@ -49,15 +63,15 @@ async function readBytes(response: Response, asset: Asset, signal: AbortSignal, 
       const { value, done } = await reader.read();
       signal.throwIfAborted();
       if (done) break;
-      if (length + value.byteLength > bytes.length) throw new Error('Unexpected model size');
+      if (length + value.byteLength > bytes.length) throw new AssetIntegrityError('Unexpected model size');
       bytes.set(value, length);
       length += value.byteLength;
       progress(length);
     }
-    if (length !== bytes.length) throw new Error('Incomplete model response');
+    if (length !== bytes.length) throw new AssetIntegrityError('Incomplete model response');
     const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
     signal.throwIfAborted();
-    if (Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('') !== asset.sha256) throw new Error('Model integrity check failed');
+    if (Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('') !== asset.sha256) throw new AssetIntegrityError('Model integrity check failed');
     return bytes;
   } finally {
     signal.removeEventListener('abort', abort);
@@ -69,6 +83,12 @@ async function readBytes(response: Response, asset: Asset, signal: AbortSignal, 
 type AssetProgress = (phase: 'cache' | 'download' | 'store', bytes: number, total: number) => void;
 export async function loadModelAsset(version: string, asset: Asset, signal: AbortSignal, progress: AssetProgress) {
   signal.throwIfAborted();
+  const release = approvedRelease();
+  if (!release || release.version !== version) throw new Error('Unapproved EDTalk release');
+  const approved = [release.model, release.landmarks].find(item => sameAsset(item, asset));
+  if (!approved) throw new Error('Unapproved EDTalk asset');
+  // Use a fresh snapshot, not a caller-owned object that can change during awaits.
+  asset = approved;
   let cache: Cache | undefined;
   const key = `${namespace}${version}/${asset.sha256}`;
   try { cache = await globalThis.caches?.open(key); } catch { /* storage is optional */ }
@@ -76,14 +96,16 @@ export async function loadModelAsset(version: string, asset: Asset, signal: Abor
     try {
       const cached = await cache.match(asset.url);
       if (cached) return { bytes: await readBytes(cached, asset, signal, length => progress('cache', length, asset.bytes)), cached: true };
-    } catch {
+    } catch (cause) {
       signal.throwIfAborted();
       await cache.delete(asset.url).catch(() => {});
+      // A corrupt cache entry fails this attempt. An explicit retry can fetch it again.
+      if (cause instanceof AssetIntegrityError) throw cause;
     }
   }
   signal.throwIfAborted();
   progress('download', 0, asset.bytes);
-  const response = await fetch(asset.url, { signal, credentials: 'omit', redirect: asset.url === publisherRelease.model.url ? 'follow' : 'error', cache: 'no-store', referrerPolicy: 'no-referrer' });
+  const response = await fetch(asset.url, { signal, credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer' });
   const bytes = await readBytes(response, asset, signal, length => progress('download', length, asset.bytes));
   let cached = false;
   if (cache) {
