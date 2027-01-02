@@ -19,6 +19,10 @@ export function faceFrames() {
       const eyes = [xy(33,133),xy(263,362)].sort((a,b) => a[0]-b[0]);
       const corners = [xy(61),xy(291)].sort((a,b) => a[0]-b[0]);
       const actual = [...eyes, xy(1), ...corners];
+      // An off-canvas or collapsed mouth must not count as a generated frame.
+      const mouthX = (corners[0][0] + corners[1][0]) / 2;
+      const mouthY = (corners[0][1] + corners[1][1]) / 2;
+      if (!actual.every(point => point.every(Number.isFinite)) || mouthX < 0 || mouthX >= width || mouthY < 0 || mouthY >= height || Math.hypot(corners[1][0] - corners[0][0], corners[1][1] - corners[0][1]) < 1) throw new Error('face-alignment');
       const mean = (rows: number[][], i: number) => rows.reduce((s, p) => s + p[i], 0) / rows.length;
       const x = mean(actual,0), y = mean(actual,1);
       const u = faceSize * mean(canonical,0), v = faceSize * mean(canonical,1);
@@ -32,6 +36,8 @@ export function faceFrames() {
       const a = dot/norm, b = cross/norm;
       if (!Number.isFinite(a+b) || a*a+b*b < 1e-8) throw new Error('face-alignment');
       const mapping = new DOMMatrix([a,b,-b,a,u-a*x+b*y,v-b*x-a*y]);
+      const mouth = mapping.transformPoint({ x: mouthX, y: mouthY });
+      if (Math.hypot((mouth.x / faceSize - .5) / .31, (mouth.y / faceSize - .75) / .22) >= 1) throw new Error('face-alignment');
       ctx.resetTransform();
       ctx.clearRect(0,0,faceSize,faceSize);
       ctx.setTransform(mapping);

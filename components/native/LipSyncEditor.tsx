@@ -5,17 +5,16 @@ import { Dropzone, Field, Fields, PrimaryAction, ToolFrame } from '@/components/
 import { type UiStrings, formatMessage } from '@/lib/ui-strings';
 import { createEditSession, regionFromCorners, setOpeningGuide } from '@/lib/lip-sync-session';
 import type { ExportKind, Source, Speech, Timeline, Window as ClipWindow } from '@/lib/lip-sync-media';
-import { approvedRelease, publisherRelease } from '@/lib/edtalk-assets';
+import { approvedRelease } from '@/lib/edtalk-assets';
+import type { AlignmentReport } from '@/lib/lip-sync-alignment';
 import type { MouthRegion } from '@/lib/lip-sync-geometry';
 
-// Publisher pins identify bytes, not commercial clearance or acceptance evidence.
-const automaticRelease = process.env.NEXT_PUBLIC_BUILD_ENV === 'production'
-  ? undefined
-  : process.env.NEXT_PUBLIC_EDTALK_RELEASE ? approvedRelease() : publisherRelease;
+// Next exposes only the release cleared for this build's stage. An empty value is a hold.
+const automaticRelease = approvedRelease();
 const load = () => import('@/lib/lip-sync-media');
 type Input = 'video' | 'speech';
 type Mode = 'original' | 'replacement' | 'edited';
-type Result = { edited: string; replacement: string; original: string; range: ClipWindow; kind: ExportKind; method: Method };
+type Result = { edited: string; replacement: string; original: string; range: ClipWindow; kind: ExportKind; method: Method; inference?: { completedFrames: number; gpuSessionFrames: number; wasmSessionFrames: number } };
 type Method = 'edtalk' | 'manual' | 'audio';
 const timeLabel = (seconds: number) => `${seconds.toFixed(2)} s`;
 const release = (result: Result) => Object.values({ edited: result.edited, replacement: result.replacement, original: result.original }).forEach(url => URL.revokeObjectURL(url));
@@ -70,7 +69,8 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
     return () => release(result);
   }, [result]);
   useEffect(() => () => { job.current?.abort(); void trimContext.current?.close().catch(() => {}); }, []);
-  const [match, setMatch] = useState<number | null>(null);
+  const [alignment, setAlignment] = useState<AlignmentReport>();
+  const match = alignment?.offset ?? null;
   const [formatFailure, setFormatFailure] = useState<'load' | 'check'>();
   const [formatAttempt, retryFormats] = useState(0);
   useEffect(() => {
@@ -86,8 +86,9 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
       catch { if (!cancelled) setFormatFailure('load'); return; }
       try {
         if (cancelled) return;
-        const offset = engine.alignment(video, speech);
-        setMatch(offset);
+        const report = engine.alignmentDetails(video, speech);
+        const { offset } = report;
+        setAlignment(report);
         if (offset !== null && !formatAttempt) setSession(old => ({ ...old, timeline: { ...old.timeline, offset } }));
         const formats = await engine.supportedFormats(video, speech);
         if (cancelled) return;
@@ -131,7 +132,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
         setSession(old => ({ ...old, timeline: { ...old.timeline, speechStart: 0, speechEnd: next.buffer.duration, offset: 0 } }));
       }
       retryFormats(0);
-      setMatch(null);
+      setAlignment(undefined);
       setStale(true);
       setError('');
       setNotice('');
@@ -193,7 +194,10 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
         if (!isSecureContext || typeof WebAssembly !== 'object' || !globalThis.crypto?.subtle) {
           setReason('compatibility'); setError(t.automaticCompatibility); return;
         }
-        const gpu = Boolean(await (navigator as Navigator & { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu?.requestAdapter().catch(() => null));
+        let gpu = false;
+        try {
+          gpu = Boolean(await (navigator as Navigator & { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu?.requestAdapter());
+        } catch { /* A denied or unavailable adapter can still use the approved WASM path. */ }
         controller.signal.throwIfAborted();
         const adapter = await import('@/lib/edtalk-runner').catch(() => undefined);
         controller.signal.throwIfAborted();
@@ -220,6 +224,13 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
         },
       });
       const edited = await run(hasMouthEdits, 0, hasMouthEdits ? .55 : 1);
+      controller.signal.throwIfAborted();
+      const inference = model?.frameStats();
+      // Mirror renderClip's 30 Hz output clock, including its final partial frame.
+      const expectedFrames = Math.max(1, Math.ceil(range.duration * 30 - 1e-9));
+      if (automatic && (!inference || inference.completedFrames !== expectedFrames || inference.gpuSessionFrames + inference.wasmSessionFrames !== expectedFrames || !edited.blob.size || edited.kind !== 'mp4')) {
+        setReason('model'); setError(t.automaticModelError); return;
+      }
       // Release the session before allocating another encoder for comparison.
       if (model) {
         await model.close().catch(() => {});
@@ -231,9 +242,9 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
       const editedUrl = URL.createObjectURL(edited.blob);
       const replacementUrl = replacement === edited ? editedUrl : URL.createObjectURL(replacement.blob);
       pendingSeek.current = Math.min(range.duration, Math.max(0, playhead - range.start));
-      setMode('edited');
+      setMode(method === 'audio' ? 'replacement' : 'edited');
       setStale(false);
-      setResult({ edited: editedUrl, replacement: replacementUrl, original: URL.createObjectURL(video.file), range, kind: exportKind, method });
+      setResult({ edited: editedUrl, replacement: replacementUrl, original: URL.createObjectURL(video.file), range, kind: exportKind, method, inference });
       requestAnimationFrame(() => {
         const node = output.current;
         if (node) {
@@ -245,7 +256,12 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
       if (controller.signal.aborted) setNotice(t.renderCancelled);
       else if (inferenceErrors && cause instanceof inferenceErrors) {
         setReason(cause.stage);
-        setError(cause.stage === 'runtime' ? t.automaticLoadError : cause.stage === 'assets' ? t.automaticAssetError : cause.stage === 'face' ? t.automaticFaceError : t.automaticModelError);
+        const messages = {
+          approval: t.automaticUnavailable, integrity: t.automaticIntegrityError,
+          compatibility: t.automaticCompatibility, runtime: t.automaticLoadError,
+          assets: t.automaticAssetError, face: t.automaticFaceError, model: t.automaticModelError,
+        };
+        setError(messages[cause.stage]);
       }
       else { setReason('render'); setError(t.renderError); }
     } finally {
@@ -407,7 +423,8 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
   return <div data-capability="lip-sync" data-operation="lip-sync" data-state={working ? 'working' : error ? 'error' : result ? 'result' : video && speech ? 'ready' : 'idle'} data-task-reason={error ? reason : undefined}>
     <ToolFrame id="lip-sync-editor" className="lip-editor" label={t.toolLabel} options={settings} optionsLabel={t.options}>
       {video && speech && !checking && !formatFailure && <p role="status">{match === null ? 'No confident audio match. Check the speech offset manually.' : match === timeline.offset ? `Matched original audio · offset ${Math.round(match * 1000)} ms` : 'Using your manual speech offset.'}</p>}
-      {automaticRelease === publisherRelease && <p>{t.automaticDownload}</p>}
+      {alignment && match !== null && match === timeline.offset && timeline.speechStart === 0 && timeline.speechEnd === speech?.buffer.duration && alignment.beforeMs !== null && alignment.afterMs !== null && <p data-alignment-before-ms={alignment.beforeMs} data-alignment-after-ms={alignment.afterMs}>{formatMessage(t.alignmentResidual, { before: alignment.beforeMs, after: alignment.afterMs })}</p>}
+      {automaticRelease && <p>{t.automaticDownload}</p>}
       {!automaticRelease && (!video || !speech) && <p>{t.automaticUnavailable}</p>}
       <div className="lip-inputs">{files('video')}{files('speech')}</div>
       {speech && <svg className="lip-wave" width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none" role="img" aria-label={t.speechTrack}>{speech.peaks.map((peak, index, all) => <path key={index} d={`M${(index + .5) * 120 / all.length} ${12 - peak * 11}v${Math.max(1, peak * 22)}`} stroke="currentColor" strokeWidth={.6} />)}</svg>}
@@ -424,7 +441,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
       {working ? <div className="lip-progress"><p role="status">{stage} {progress}%</p><progress max={100} value={progress} aria-label={stage} /><button type="button" className="ss-secondary" onClick={() => job.current?.abort()}>{t.cancel}</button></div> : <p className="lip-hint">{t.localHint}</p>}
       {notice && <p role="status">{notice}</p>}
       {error && error !== t.automaticNotStarted && <p className="lip-error" role="alert">{error}</p>}
-      {result && <div ref={output} className="lip-result" data-tool-output="edited-video" data-state="result">
+      {result && <div ref={output} className="lip-result" data-tool-output="edited-video" data-state="result" data-method={result.method} data-generated-frames={result.inference?.completedFrames} data-webgpu-session-frames={result.inference?.gpuSessionFrames} data-wasm-session-frames={result.inference?.wasmSessionFrames}>
         <h2>{result.method === 'edtalk' ? t.automaticResult : result.method === 'manual' ? t.manualResult : t.replacement}</h2>
         <div className="lip-result-body">
           <video ref={player} src={result[mode]} playsInline preload="metadata" aria-label={t[mode]} onLoadedMetadata={() => { if (player.current && pendingSeek.current !== null) { player.current.currentTime = pendingSeek.current; pendingSeek.current = null; } }} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onTimeUpdate={() => {
@@ -436,7 +453,7 @@ export default function LipSyncEditor({ t }: { t: UiStrings }) {
           }} />
           <div className="lip-result-controls">
             <p>{t.comparison}</p>
-            <div className="lip-secondary-row">{(['original', 'replacement', 'edited'] as const).map(item => <button className="ss-secondary" key={item} type="button" aria-pressed={mode === item} onClick={() => switchMode(item)}>{t[item]}</button>)}</div>
+            <div className="lip-secondary-row">{(['original', 'replacement', 'edited'] as const).filter(item => item !== 'edited' || result.method !== 'audio').map(item => <button className="ss-secondary" key={item} type="button" aria-pressed={mode === item} onClick={() => switchMode(item)}>{t[item]}</button>)}</div>
             <Field label={t.playhead} htmlFor="result-scrub" value={timeLabel(Math.min(result.range.duration, Math.max(0, playhead - result.range.start)))}><input id="result-scrub" type="range" min={0} max={result.range.duration} step={.01} value={Math.min(result.range.duration, Math.max(0, playhead - result.range.start))} onChange={event => seek(result.range.start + event.currentTarget.valueAsNumber)} /></Field>
             <div className="lip-secondary-row"><button className="ss-secondary" type="button" onClick={() => {
               const node = player.current;
