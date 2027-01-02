@@ -29,14 +29,25 @@ await rm(base, { recursive: true, force: true });
 // Read Next's resolved config so dotenv and checked-in releases match the client.
 const { default: loadConfig } = await import('next/dist/server/config.js');
 const config = await loadConfig.default('phase-production-build', process.cwd());
-const raw = config.env.NEXT_PUBLIC_EDTALK_RELEASE;
-const release = approvedRelease(raw);
-if (raw && !release) throw new Error('Invalid or unapproved EDTalk release. Refusing to publish a partial installation.');
-for (const [input, output, sha256] of assets) {
-  const bytes = await readFile(`node_modules/${input}`);
-  if (bytes.length > 25 * 1024 * 1024 || createHash('sha256').update(bytes).digest('hex') !== sha256) throw new Error(`Unexpected EDTalk runtime artifact: ${input}`);
-  const path = `${base}/${output}`;
-  await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, bytes);
+const raw = config.env?.NEXT_PUBLIC_EDTALK_RELEASE;
+// Pass an explicit empty string rather than allowing the browser validator's
+// default argument to read a separate, potentially unreviewed environment value.
+const release = approvedRelease(typeof raw === 'string' ? raw : '');
+if (!release) {
+  console.warn('EDTalk unavailable: missing or invalid stage release, clearance or asset metadata. Runtime omitted.');
+} else {
+  try {
+    for (const [input, output, sha256] of assets) {
+      const bytes = await readFile(`node_modules/${input}`);
+      if (bytes.length > 25 * 1024 * 1024 || createHash('sha256').update(bytes).digest('hex') !== sha256) throw new Error(`Unexpected EDTalk runtime artifact: ${input}`);
+      const path = `${base}/${output}`;
+      await mkdir(dirname(path), { recursive: true });
+      await writeFile(path, bytes);
+    }
+    console.info(`EDTalk ${release.version}: verified ${assets.length} runtime files.`);
+  } catch (error) {
+    // Never leave a partially prepared inference runtime in the export.
+    await rm(base, { recursive: true, force: true });
+    console.warn('EDTalk unavailable: runtime preparation failed; runtime omitted.', error instanceof Error ? error.message : 'Unknown error');
+  }
 }
-console.info(`EDTalk: verified ${assets.length} runtime files.`);
